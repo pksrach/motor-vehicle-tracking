@@ -13,7 +13,7 @@ import {
 import { StandardTable, type ColumnDefinition } from '@/components/standard-table'
 import type { RemarkOption } from '@/components/tracker/types'
 
-export function RemarkManagement() {
+export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () => void }) {
   const { t } = useLingui()
   const remarkColumns = useMemo<ColumnDefinition<RemarkOption>[]>(
     () => [
@@ -82,6 +82,7 @@ export function RemarkManagement() {
         ? await updateMaintenanceRemark(editingRemark.id, trimmedName)
         : await createMaintenanceRemark(trimmedName)
       if (editingRemark) {
+        onHistoryChanged()
         setRemarks((current) =>
           current.map((remark) =>
             remark.id === editingRemark.id ? { ...remark, name: savedName } : remark,

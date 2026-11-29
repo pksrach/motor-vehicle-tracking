@@ -1,11 +1,16 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { auth } from '@/auth'
 import { db } from '@/lib/db'
+import {
+  serviceHistoryRequestSchema,
+  type ServiceHistoryCursor,
+  type ServiceHistoryPage,
+} from '@/lib/service-history'
 import { maintenanceItems, maintenanceRecords, maintenanceRemarks, vehicles } from '@/lib/db/schema'
 
 async function currentUserId() {
@@ -45,6 +50,76 @@ const recordSchema = z.object({
     .max(30),
 })
 
+type ServiceHistorySummary = {
+  totalVisits: number
+  totals: { usd: number; khr: number }
+}
+type ProcessCacheEntry<T> = { value: T; expiresAt: number }
+
+const serviceHistoryCacheTtl = 30_000
+const serviceHistoryCacheLimit = 100
+const serviceHistoryPageCache = new Map<string, ProcessCacheEntry<ServiceHistoryPage>>()
+const serviceHistorySummaryCache = new Map<string, ProcessCacheEntry<ServiceHistorySummary>>()
+
+function readProcessCache<T>(cache: Map<string, ProcessCacheEntry<T>>, key: string) {
+  const entry = cache.get(key)
+  if (!entry) return undefined
+  if (entry.expiresAt <= Date.now()) {
+    cache.delete(key)
+    return undefined
+  }
+  cache.delete(key)
+  cache.set(key, entry)
+  return entry.value
+}
+
+function writeProcessCache<T>(cache: Map<string, ProcessCacheEntry<T>>, key: string, value: T) {
+  if (!cache.has(key) && cache.size >= serviceHistoryCacheLimit) {
+    const oldestKey = cache.keys().next().value
+    if (oldestKey !== undefined) cache.delete(oldestKey)
+  }
+  cache.set(key, { value, expiresAt: Date.now() + serviceHistoryCacheTtl })
+}
+
+function serviceHistoryCachePrefix(userId: string) {
+  return `${JSON.stringify(userId)}:`
+}
+
+function invalidateServiceHistoryCache(userId: string) {
+  const prefix = serviceHistoryCachePrefix(userId)
+  for (const key of serviceHistoryPageCache.keys()) {
+    if (key.startsWith(prefix)) serviceHistoryPageCache.delete(key)
+  }
+  for (const key of serviceHistorySummaryCache.keys()) {
+    if (key.startsWith(prefix)) serviceHistorySummaryCache.delete(key)
+  }
+}
+
+async function getServiceHistorySummary(userId: string, vehicleId: string) {
+  const key = `${serviceHistoryCachePrefix(userId)}${JSON.stringify(vehicleId)}`
+  const cachedSummary = readProcessCache(serviceHistorySummaryCache, key)
+  if (cachedSummary) return cachedSummary
+
+  const [result] = await db
+    .select({
+      totalVisits: sql<number>`count(distinct ${maintenanceRecords.id})::int`,
+      totalUsd: sql<string>`coalesce(sum(${maintenanceItems.priceUsd}), 0)::text`,
+      totalKhr: sql<string>`coalesce(sum(${maintenanceItems.priceKhr}), 0)::text`,
+    })
+    .from(maintenanceRecords)
+    .leftJoin(maintenanceItems, eq(maintenanceItems.maintenanceRecordId, maintenanceRecords.id))
+    .where(and(eq(maintenanceRecords.vehicleId, vehicleId), eq(maintenanceRecords.userId, userId)))
+  const summary = {
+    totalVisits: result?.totalVisits ?? 0,
+    totals: {
+      usd: Number(result?.totalUsd ?? '0'),
+      khr: Number(result?.totalKhr ?? '0'),
+    },
+  }
+  writeProcessCache(serviceHistorySummaryCache, key, summary)
+  return summary
+}
+
 export async function createVehicle(input: unknown) {
   const userId = await currentUserId()
   const data = vehicleSchema.parse(input)
@@ -73,6 +148,7 @@ export async function updateVehicle(id: string, input: unknown) {
 export async function deleteVehicle(id: string) {
   const userId = await currentUserId()
   await db.delete(vehicles).where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)))
+  invalidateServiceHistoryCache(userId)
   revalidatePath('/')
 }
 
@@ -187,6 +263,7 @@ export async function updateMaintenanceRemark(id: string, input: unknown) {
     throw error
   }
 
+  invalidateServiceHistoryCache(userId)
   revalidatePath('/')
   return name
 }
@@ -201,34 +278,83 @@ export async function deleteMaintenanceRemark(id: string) {
   revalidatePath('/')
 }
 
-export async function getVehicleServiceHistory(vehicleId: string) {
+export async function getVehicleServiceHistory(
+  vehicleId: string,
+  cursorInput?: ServiceHistoryCursor,
+  pageSizeInput?: number,
+): Promise<ServiceHistoryPage> {
   const userId = await currentUserId()
-  const records = await db
-    .select()
-    .from(maintenanceRecords)
-    .where(and(eq(maintenanceRecords.vehicleId, vehicleId), eq(maintenanceRecords.userId, userId)))
-    .orderBy(desc(maintenanceRecords.serviceDate))
-  if (!records.length) return []
+  const request = serviceHistoryRequestSchema.parse({
+    vehicleId,
+    cursor: cursorInput,
+    pageSize: pageSizeInput,
+  })
+  const pageKey = `${serviceHistoryCachePrefix(userId)}${JSON.stringify(request.vehicleId)}:${request.pageSize}:${JSON.stringify(request.cursor ?? null)}`
+  const cachedPage = readProcessCache(serviceHistoryPageCache, pageKey)
+  if (cachedPage) return cachedPage
 
-  const items = await db
-    .select({
-      id: maintenanceItems.id,
-      maintenanceRecordId: maintenanceItems.maintenanceRecordId,
-      remarkId: maintenanceItems.remarkId,
-      remark: maintenanceItems.remark,
-      priceUsd: maintenanceItems.priceUsd,
-      priceKhr: maintenanceItems.priceKhr,
-    })
-    .from(maintenanceItems)
-    .innerJoin(maintenanceRecords, eq(maintenanceItems.maintenanceRecordId, maintenanceRecords.id))
-    .where(and(eq(maintenanceRecords.vehicleId, vehicleId), eq(maintenanceRecords.userId, userId)))
-
-  return records.map((record) => ({
+  const cursor = request.cursor
+  const cursorDate = cursor ? new Date(cursor.serviceDate) : undefined
+  const [summary, rows] = await Promise.all([
+    getServiceHistorySummary(userId, request.vehicleId),
+    db
+      .select()
+      .from(maintenanceRecords)
+      .where(
+        and(
+          eq(maintenanceRecords.vehicleId, request.vehicleId),
+          eq(maintenanceRecords.userId, userId),
+          cursor && cursorDate
+            ? or(
+                lt(maintenanceRecords.serviceDate, cursorDate),
+                and(
+                  eq(maintenanceRecords.serviceDate, cursorDate),
+                  lt(maintenanceRecords.id, cursor.id),
+                ),
+              )
+            : undefined,
+        ),
+      )
+      .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
+      .limit(request.pageSize + 1),
+  ])
+  const hasMore = rows.length > request.pageSize
+  const records = rows.slice(0, request.pageSize)
+  const recordIds = records.map((record) => record.id)
+  const items = recordIds.length
+    ? await db
+        .select({
+          id: maintenanceItems.id,
+          maintenanceRecordId: maintenanceItems.maintenanceRecordId,
+          remarkId: maintenanceItems.remarkId,
+          remark: maintenanceItems.remark,
+          priceUsd: maintenanceItems.priceUsd,
+          priceKhr: maintenanceItems.priceKhr,
+        })
+        .from(maintenanceItems)
+        .where(inArray(maintenanceItems.maintenanceRecordId, recordIds))
+    : []
+  const itemsByRecord = new Map<string, (typeof items)[number][]>()
+  for (const item of items) {
+    const recordItems = itemsByRecord.get(item.maintenanceRecordId) ?? []
+    recordItems.push(item)
+    itemsByRecord.set(item.maintenanceRecordId, recordItems)
+  }
+  const pageRecords = records.map((record) => ({
     id: record.id,
     serviceDate: record.serviceDate.toISOString(),
     odometerKm: record.odometerKm,
-    items: items.filter((item) => item.maintenanceRecordId === record.id),
+    items: itemsByRecord.get(record.id) ?? [],
   }))
+  const lastRecord = pageRecords[pageRecords.length - 1]
+  const page = {
+    records: pageRecords,
+    nextCursor:
+      hasMore && lastRecord ? { id: lastRecord.id, serviceDate: lastRecord.serviceDate } : null,
+    summary,
+  }
+  writeProcessCache(serviceHistoryPageCache, pageKey, page)
+  return page
 }
 
 export async function saveMaintenance(input: unknown, recordId?: string) {
@@ -302,6 +428,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
       })),
     )
   })
+  invalidateServiceHistoryCache(userId)
   revalidatePath('/')
 }
 
@@ -310,5 +437,6 @@ export async function removeMaintenance(recordId: string) {
   await db
     .delete(maintenanceRecords)
     .where(and(eq(maintenanceRecords.id, recordId), eq(maintenanceRecords.userId, userId)))
+  invalidateServiceHistoryCache(userId)
   revalidatePath('/')
 }
