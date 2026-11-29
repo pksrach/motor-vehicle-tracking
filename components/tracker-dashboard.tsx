@@ -753,11 +753,15 @@ export function TrackerDashboard({
                                   {serviceAgeLabel(record.serviceDate)}
                                 </span>
                               ) : null}
-                              <span className="timeline-node">
+                              <span
+                                className={`timeline-node${index === 0 ? ' timeline-node-latest' : ''}`}
+                              >
                                 {index === 0 ? <span className="node-core" /> : null}
                               </span>
                             </div>
-                            <div className="record-card">
+                            <div
+                              className={`record-card${index === 0 ? ' record-card-latest' : ''}`}
+                            >
                               <header className="record-head">
                                 <div>
                                   <span className="record-date">
@@ -801,12 +805,10 @@ export function TrackerDashboard({
                               <div className="item-list">
                                 {record.items.map((item) => (
                                   <div className="service-item" key={item.id}>
-                                    <span className="item-check">
-                                      <Check size={12} />
-                                    </span>
+                                    <span className="item-point" aria-hidden="true" />
                                     <span className="item-name">{item.remark}</span>
                                     <span
-                                      className="item-price"
+                                      className="item-price usd-price"
                                       aria-hidden={Number(item.priceUsd) === 0}
                                     >
                                       {Number(item.priceUsd) !== 0 &&
@@ -824,10 +826,10 @@ export function TrackerDashboard({
                               </div>
                               <footer className="record-total">
                                 <span>{t`VISIT TOTAL`}</span>
-                                <strong aria-hidden={sum.usd === 0}>
+                                <strong className="usd-price" aria-hidden={sum.usd === 0}>
                                   {sum.usd !== 0 && usd(sum.usd, locale)}
                                 </strong>
-                                <strong aria-hidden={sum.khr === 0}>
+                                <strong className="khr-price" aria-hidden={sum.khr === 0}>
                                   {sum.khr !== 0 && khr(sum.khr, locale)}
                                 </strong>
                               </footer>
