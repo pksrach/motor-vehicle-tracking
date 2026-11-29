@@ -363,11 +363,18 @@ body {
   padding: 0 34px 50px;
 }
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   height: 61px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  background: #10141b;
   border-bottom: 1px solid #252b36;
+}
+.section-heading[id] {
+  scroll-margin-top: 74px;
 }
 .crumb {
   font-size: 10px;
@@ -2008,13 +2015,30 @@ body {
     padding-left: 10px;
   }
   .record-head > div:first-child {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 4px;
     padding: 8px 0;
   }
   .record-date {
     font-size: 11px;
+    white-space: nowrap;
+  }
+  .record-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .latest-tag {
+    margin-left: 0;
+  }
+  .record-controls {
+    flex-shrink: 0;
   }
   .service-item {
     grid-template-columns: 15px minmax(70px, 1fr) 53px 62px;

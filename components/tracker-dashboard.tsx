@@ -15,7 +15,6 @@ import { plural } from '@lingui/core/macro'
 import { useLingui, Trans } from '@lingui/react/macro'
 import { useLanguage } from '@/components/i18n-provider'
 import { useLocalStorage } from '@/hooks/use-local-storage'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import {
   Activity,
   ArrowDownRight,
@@ -28,15 +27,12 @@ import {
   Edit,
   FileText,
   Gauge,
-  Menu,
   PenLine,
   Search,
-  Settings2,
   ShieldCheck,
   Sparkles,
   Trash2,
   Wrench,
-  X,
 } from 'lucide-react'
 import {
   createVehicle,
@@ -47,6 +43,7 @@ import {
   updateVehicle,
 } from '@/app/actions/tracker'
 import { DashboardLoading } from '@/components/dashboard-loading'
+import { DashboardHeader } from '@/components/tracker/dashboard-header'
 import { DashboardSidebar } from '@/components/tracker/dashboard-sidebar'
 import { ServiceDialog, VehicleDialog } from '@/components/tracker/maintenance-dialogs'
 import { RemarkManagement } from '@/components/tracker/remark-management'
@@ -562,34 +559,11 @@ export function TrackerDashboard({
       ) : null}
 
       <main className="main" id="overview">
-        <header className="topbar">
-          <div className="crumb">
-            {t`Workspace`} <span>/</span>{' '}
-            {activeSection === 'garage'
-              ? t`My garage`
-              : activeSection === 'timeline'
-                ? t`Service history`
-                : activeSection === 'remarks'
-                  ? t`Remarks`
-                  : t`Overview`}
-          </div>
-          <div className="top-actions">
-            <span className="live-dot">
-              <i /> {t`All systems ready`}
-            </span>
-            <LanguageSwitcher />
-            <button
-              className="mobile-menu-toggle icon-button"
-              type="button"
-              aria-label={isMobileMenuOpen ? t`Close navigation menu` : t`Open navigation menu`}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="dashboard-sidebar"
-              onClick={() => setIsMobileMenuOpen((open) => !open)}
-            >
-              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-        </header>
+        <DashboardHeader
+          activeSection={activeSection}
+          isMobileMenuOpen={isMobileMenuOpen}
+          onToggleMobileMenu={() => setIsMobileMenuOpen((open) => !open)}
+        />
         {activeSection === 'remarks' ? (
           <RemarkManagement onHistoryChanged={clearHistoryCache} />
         ) : (
