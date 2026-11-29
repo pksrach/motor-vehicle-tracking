@@ -1,15 +1,13 @@
-import { redirect } from 'next/navigation'
 import { desc, eq } from 'drizzle-orm'
-import { auth } from '@/auth'
 import { TrackerDashboard } from '@/components/tracker-dashboard'
 import { db } from '@/lib/db'
+import { requireUser } from '@/lib/auth'
 import { vehicles } from '@/lib/db/schema'
 
 export default async function RemarksPage() {
-  const session = await auth()
-  if (!session?.user?.id) redirect('/login')
+  const user = await requireUser()
 
-  const userId = session.user.id
+  const userId = user.id
   const payload = await db
     .select({
       id: vehicles.id,
@@ -25,7 +23,7 @@ export default async function RemarksPage() {
     <TrackerDashboard
       vehicles={payload}
       userId={userId}
-      userName={session.user.name || session.user.email || 'Driver'}
+      userName={user.name || user.email || 'Driver'}
       initialSection="remarks"
     />
   )
