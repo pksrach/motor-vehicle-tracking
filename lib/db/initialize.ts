@@ -30,6 +30,7 @@ const statements = [
   `CREATE TABLE IF NOT EXISTS "maintenance_item" (
     "id" text PRIMARY KEY,
     "maintenanceRecordId" text NOT NULL,
+    "remark_id" text,
     "remark" text NOT NULL,
     "priceUsd" numeric(30, 6) NOT NULL DEFAULT '0',
     "priceKhr" numeric(30, 6) NOT NULL DEFAULT '0',
@@ -42,7 +43,22 @@ const statements = [
     "createdAt" timestamp with time zone NOT NULL DEFAULT now(),
     "updatedAt" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  'ALTER TABLE "maintenance_item" ADD COLUMN IF NOT EXISTS "remark_id" text',
   'ALTER TABLE "maintenance_remark" ADD COLUMN IF NOT EXISTS "updatedAt" timestamp with time zone NOT NULL DEFAULT now()',
+  `DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'maintenance_item_remark_id_fkey'
+          AND conrelid = '"maintenance_item"'::regclass
+      ) THEN
+        ALTER TABLE "maintenance_item"
+          ADD CONSTRAINT "maintenance_item_remark_id_fkey"
+          FOREIGN KEY ("remark_id") REFERENCES "maintenance_remark" ("id") ON DELETE SET NULL;
+      END IF;
+    END
+  $$`,
   `DO $$
     BEGIN
       IF EXISTS (
@@ -101,18 +117,15 @@ const statements = [
   'CREATE INDEX IF NOT EXISTS "vehicle_user_idx" ON "vehicle" ("userId")',
   'CREATE INDEX IF NOT EXISTS "maintenance_record_user_vehicle_date_idx" ON "maintenance_record" ("userId", "vehicleId", "serviceDate")',
   'CREATE INDEX IF NOT EXISTS "maintenance_item_record_idx" ON "maintenance_item" ("maintenanceRecordId")',
+  'CREATE INDEX IF NOT EXISTS "maintenance_item_remark_idx" ON "maintenance_item" ("remark_id")',
   'CREATE UNIQUE INDEX IF NOT EXISTS "maintenance_remark_user_name_unique" ON "maintenance_remark" ("userId", lower("name"))',
-  `INSERT INTO "maintenance_remark" ("id", "userId", "name")
-    SELECT DISTINCT ON (record."userId", lower(btrim(item."remark")))
-      gen_random_uuid()::text,
-      record."userId",
-      btrim(item."remark")
-    FROM "maintenance_item" AS item
-    INNER JOIN "maintenance_record" AS record
-      ON record."id" = item."maintenanceRecordId"
-    WHERE btrim(item."remark") <> ''
-    ORDER BY record."userId", lower(btrim(item."remark")), btrim(item."remark")
-    ON CONFLICT DO NOTHING`,
+  `UPDATE "maintenance_item" AS item
+    SET "remark_id" = remark."id"
+    FROM "maintenance_record" AS record, "maintenance_remark" AS remark
+    WHERE record."id" = item."maintenanceRecordId"
+      AND remark."userId" = record."userId"
+      AND lower(btrim(remark."name")) = lower(btrim(item."remark"))
+      AND item."remark_id" IS NULL`,
 ]
 
 export async function initializeDatabase() {

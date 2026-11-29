@@ -1,11 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { useLingui } from '@lingui/react/macro'
-import { useLanguage } from '@/components/i18n-provider'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { PrintButton } from '@/components/print-button'
+import type { Locale } from '@/lib/i18n'
 import { khr, usd } from '@/lib/utils'
 
 type ReportEntry = {
@@ -22,15 +23,17 @@ export function PrintReport({
   exportedAt,
   entries,
   totals,
+  initialLocale,
 }: {
   vehicle: { name: string; plateNumber: string | null }
   owner: string
   exportedAt: string
   entries: ReportEntry[]
   totals: { usd: number; khr: number }
+  initialLocale: Locale
 }) {
   const { t } = useLingui()
-  const { locale } = useLanguage()
+  const [locale, setLocale] = useState(initialLocale)
   const dateRowSpans = new Map<string, number>()
   for (const item of entries) dateRowSpans.set(item.date, (dateRowSpans.get(item.date) ?? 0) + 1)
 
@@ -40,7 +43,7 @@ export function PrintReport({
         <Link href="/" className="button quiet">
           <ArrowLeft size={16} /> {t`Back to overview`}
         </Link>
-        <LanguageSwitcher />
+        <LanguageSwitcher onLocaleChange={setLocale} />
         <PrintButton />
       </div>
       <div className="print-sheet">

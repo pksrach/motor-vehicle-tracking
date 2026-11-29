@@ -46,12 +46,12 @@ export function isValidAmount(value: string, max: number) {
 }
 
 export function usd(value: number, locale: Locale) {
-  return new Intl.NumberFormat(formatLocale(locale), {
-    style: 'currency',
-    currency: 'USD',
+  const amount = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 6,
   }).format(value)
+  if (locale === 'km') return `${amount}$`
+  return amount.startsWith('-') ? `-$${amount.slice(1)}` : `$${amount}`
 }
 
 export function khr(value: number, locale: Locale) {

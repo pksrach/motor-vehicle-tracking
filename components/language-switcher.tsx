@@ -2,9 +2,14 @@
 
 import { useLingui } from '@lingui/react/macro'
 import { isLocale } from '@/lib/i18n'
+import type { Locale } from '@/lib/i18n'
 import { useLanguage } from '@/components/i18n-provider'
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  onLocaleChange,
+}: {
+  onLocaleChange?: (locale: Locale) => void
+} = {}) {
   const { t } = useLingui()
   const { locale, setLocale } = useLanguage()
 
@@ -16,7 +21,10 @@ export function LanguageSwitcher() {
         aria-label={t`Language`}
         value={locale}
         onChange={(event) => {
-          if (isLocale(event.target.value)) setLocale(event.target.value)
+          if (isLocale(event.target.value)) {
+            setLocale(event.target.value)
+            onLocaleChange?.(event.target.value)
+          }
         }}
       >
         <option value="en">English</option>

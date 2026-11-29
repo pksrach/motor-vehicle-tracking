@@ -613,7 +613,7 @@ export function StandardTable<T extends object>({
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={showAllColumns} className="text-xs max-lg:text-sm">
-                        <Trans id="common.showAllColumns" />
+                        <Trans id="common.showAllColumns" message="Show All Columns" />
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={hideAllColumns} className="text-xs max-lg:text-sm">
                         <Trans id="common.hideAllColumns" message="Hide All Columns" />
@@ -711,7 +711,7 @@ export function StandardTable<T extends object>({
                                   >
                                     <ChevronLeft className="h-3 w-3" />
                                     <span>
-                                      <Trans id="common.pinLeft" />
+                                      <Trans id="common.pinLeft" message="Pin Left" />
                                     </span>
                                   </button>
                                   <button
@@ -726,7 +726,7 @@ export function StandardTable<T extends object>({
                                   >
                                     <ChevronRight className="h-3 w-3" />
                                     <span>
-                                      <Trans id="common.pinRight" />
+                                      <Trans id="common.pinRight" message="Pin Right" />
                                     </span>
                                   </button>
                                 </div>
@@ -747,7 +747,7 @@ export function StandardTable<T extends object>({
         <div className={`overflow-auto ${maxHeight}`}>
           <div style={zoomStyle}>
             <Table className="text-xs max-lg:text-sm sm:text-sm">
-              <TableHeader className="sticky top-0 z-10 bg-background">
+              <TableHeader className="sticky top-0 z-10 bg-muted">
                 <TableRow>
                   {enableRowSelection && (
                     <TableHead className="w-12 text-center">
@@ -794,16 +794,16 @@ export function StandardTable<T extends object>({
                             : col.align === 'center'
                               ? 'text-center'
                               : ''
-                        } ${isPinned ? 'bg-background sticky' : ''}`}
+                        } ${isPinned ? 'bg-muted sticky' : ''}`}
                       >
                         <div className="flex items-center gap-1">
                           {col.label}
                           {isPinned ? (
                             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] max-lg:text-xs font-medium text-primary">
                               {pinState === 'left' ? (
-                                <Trans id="common.pinnedLeft" />
+                                <Trans id="common.pinnedLeft" message="Pinned Left" />
                               ) : (
-                                <Trans id="common.pinnedRight" />
+                                <Trans id="common.pinnedRight" message="Pinned Right" />
                               )}
                             </span>
                           ) : null}
@@ -832,9 +832,9 @@ export function StandardTable<T extends object>({
                             }
                           : undefined
                       }
-                      className={`text-center ${stickyStyles['__actions'] ? 'bg-background sticky' : ''}`}
+                      className={`text-center ${stickyStyles['__actions'] ? 'bg-muted sticky' : ''}`}
                     >
-                      <Trans id="common.action" />
+                      <Trans id="common.action" message="Action" />
                     </TableHead>
                   ) : null}
                 </TableRow>
@@ -850,7 +850,9 @@ export function StandardTable<T extends object>({
                       }
                       className="h-24 text-center text-muted-foreground"
                     >
-                      {emptyStateMessage || <Trans id="common.noDataAvailable" />}
+                      {emptyStateMessage || (
+                        <Trans id="common.noDataAvailable" message="No data available" />
+                      )}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -1023,7 +1025,7 @@ export function StandardTable<T extends object>({
                 )}
               </TableBody>
               {showFooter && data.length > 0 && (
-                <TableFooter>
+                <TableFooter className="bg-muted">
                   <TableRow>
                     {enableRowSelection && <TableCell />}
                     {visibleColumns.map((col) => {
@@ -1054,7 +1056,7 @@ export function StandardTable<T extends object>({
                       return (
                         <TableCell
                           key={key}
-                          className={`font-bold ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''} ${isPinned ? 'bg-background sticky' : ''}`}
+                          className={`font-bold ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''} ${isPinned ? 'bg-muted sticky' : ''}`}
                           style={cellStyle}
                         >
                           {footerContent}
@@ -1095,7 +1097,7 @@ export function StandardTable<T extends object>({
             <div className="flex items-center justify-between sm:justify-start gap-2 text-xs max-lg:text-sm sm:text-sm">
               <span className="text-muted-foreground">
                 <span className="sm:hidden">
-                  <Trans id="common.itemsPerPageShort" />
+                  <Trans id="common.itemsPerPageShort" message="Items" />
                 </span>
                 <span className="hidden sm:inline">
                   <Trans id="common.itemsPerPage" />

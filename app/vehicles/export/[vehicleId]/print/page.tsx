@@ -67,6 +67,7 @@ export default async function PrintReport({ params }: { params: Promise<{ vehicl
       exportedAt={formatReportDate(new Date(), locale)}
       entries={reportEntries}
       totals={totals}
+      initialLocale={locale}
     />
   )
 }

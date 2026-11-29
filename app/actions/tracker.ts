@@ -76,12 +76,10 @@ export async function deleteVehicle(id: string) {
   revalidatePath('/')
 }
 
-export async function searchMaintenanceRemarks(query: unknown = '') {
-  const userId = await currentUserId()
-  const normalizedQuery = remarkSearchSchema.parse(query)
-  const escapedQuery = normalizedQuery.replace(/[!%_]/g, '!$&').toLowerCase()
+async function findMaintenanceRemarks(userId: string, query: string, limit?: number) {
+  const escapedQuery = query.replace(/[!%_]/g, '!$&').toLowerCase()
 
-  return db
+  const results = db
     .select({ id: maintenanceRemarks.id, name: maintenanceRemarks.name })
     .from(maintenanceRemarks)
     .where(
@@ -91,10 +89,23 @@ export async function searchMaintenanceRemarks(query: unknown = '') {
       ),
     )
     .orderBy(
-      sql`CASE WHEN lower(${maintenanceRemarks.name}) = ${normalizedQuery.toLowerCase()} THEN 0 ELSE 1 END`,
+      sql`CASE WHEN lower(${maintenanceRemarks.name}) = ${query.toLowerCase()} THEN 0 ELSE 1 END`,
       sql`lower(${maintenanceRemarks.name})`,
     )
-    .limit(20)
+
+  return limit === undefined ? results : results.limit(limit)
+}
+
+export async function searchMaintenanceRemarks(query: unknown = '') {
+  const userId = await currentUserId()
+  const normalizedQuery = remarkSearchSchema.parse(query)
+  return findMaintenanceRemarks(userId, normalizedQuery, 20)
+}
+
+export async function listMaintenanceRemarks(query: unknown = '') {
+  const userId = await currentUserId()
+  const normalizedQuery = remarkSearchSchema.parse(query)
+  return findMaintenanceRemarks(userId, normalizedQuery)
 }
 
 export async function createMaintenanceRemark(input: unknown) {
@@ -132,6 +143,64 @@ export async function createMaintenanceRemark(input: unknown) {
   return name
 }
 
+export async function updateMaintenanceRemark(id: string, input: unknown) {
+  const userId = await currentUserId()
+  const name = remarkNameSchema.parse(input)
+  const [duplicate] = await db
+    .select({ id: maintenanceRemarks.id })
+    .from(maintenanceRemarks)
+    .where(
+      and(
+        eq(maintenanceRemarks.userId, userId),
+        sql`lower(${maintenanceRemarks.name}) = lower(${name})`,
+        sql`${maintenanceRemarks.id} <> ${id}`,
+      ),
+    )
+    .limit(1)
+  if (duplicate) throw new Error('Remark already exists')
+
+  try {
+    await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(maintenanceRemarks)
+        .set({ name, updatedAt: new Date() })
+        .where(and(eq(maintenanceRemarks.id, id), eq(maintenanceRemarks.userId, userId)))
+        .returning({ id: maintenanceRemarks.id })
+      if (!updated) throw new Error('Remark not found or access denied')
+
+      await tx
+        .update(maintenanceItems)
+        .set({ remark: name })
+        .where(eq(maintenanceItems.remarkId, id))
+    })
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === '23505' &&
+      'constraint' in error &&
+      error.constraint === 'maintenance_remark_user_name_unique'
+    ) {
+      throw new Error('Remark already exists')
+    }
+    throw error
+  }
+
+  revalidatePath('/')
+  return name
+}
+
+export async function deleteMaintenanceRemark(id: string) {
+  const userId = await currentUserId()
+  const [deleted] = await db
+    .delete(maintenanceRemarks)
+    .where(and(eq(maintenanceRemarks.id, id), eq(maintenanceRemarks.userId, userId)))
+    .returning({ id: maintenanceRemarks.id })
+  if (!deleted) throw new Error('Remark not found or access denied')
+  revalidatePath('/')
+}
+
 export async function getVehicleServiceHistory(vehicleId: string) {
   const userId = await currentUserId()
   const records = await db
@@ -145,6 +214,7 @@ export async function getVehicleServiceHistory(vehicleId: string) {
     .select({
       id: maintenanceItems.id,
       maintenanceRecordId: maintenanceItems.maintenanceRecordId,
+      remarkId: maintenanceItems.remarkId,
       remark: maintenanceItems.remark,
       priceUsd: maintenanceItems.priceUsd,
       priceKhr: maintenanceItems.priceKhr,
@@ -168,7 +238,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
   if (Number.isNaN(date.getTime())) throw new Error('Invalid service date')
   const requestedRemarks = [...new Set(data.items.map((item) => item.remark.toLowerCase()))]
   const ownedRemarks = await db
-    .select({ name: maintenanceRemarks.name })
+    .select({ id: maintenanceRemarks.id, name: maintenanceRemarks.name })
     .from(maintenanceRemarks)
     .where(
       and(
@@ -177,12 +247,12 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
       ),
     )
   const canonicalRemarkNames = new Map(
-    ownedRemarks.map((remark) => [remark.name.toLowerCase(), remark.name]),
+    ownedRemarks.map((remark) => [remark.name.toLowerCase(), remark]),
   )
   const items = data.items.map((item) => {
     const remark = canonicalRemarkNames.get(item.remark.toLowerCase())
     if (!remark) throw new Error('Remark not found or access denied')
-    return { ...item, remark }
+    return { ...item, remarkId: remark.id, remark: remark.name }
   })
 
   const [vehicle] = await db
@@ -225,6 +295,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
       items.map((item) => ({
         id: randomUUID(),
         maintenanceRecordId: id!,
+        remarkId: item.remarkId,
         remark: item.remark,
         priceUsd: item.priceUsd.toFixed(6),
         priceKhr: item.priceKhr.toFixed(6),

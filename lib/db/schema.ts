@@ -44,19 +44,6 @@ export const maintenanceRecords = pgTable(
   ],
 )
 
-export const maintenanceItems = pgTable(
-  'maintenance_item',
-  {
-    id: text('id').primaryKey(),
-    maintenanceRecordId: text('maintenanceRecordId').notNull(),
-    remark: text('remark').notNull(),
-    priceUsd: numeric('priceUsd', { precision: 30, scale: 6 }).notNull().default('0'),
-    priceKhr: numeric('priceKhr', { precision: 30, scale: 6 }).notNull().default('0'),
-    createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [index('maintenance_item_record_idx').on(table.maintenanceRecordId)],
-)
-
 export const maintenanceRemarks = pgTable(
   'maintenance_remark',
   {
@@ -68,5 +55,22 @@ export const maintenanceRemarks = pgTable(
   },
   (table) => [
     uniqueIndex('maintenance_remark_user_name_unique').on(table.userId, sql`lower(${table.name})`),
+  ],
+)
+
+export const maintenanceItems = pgTable(
+  'maintenance_item',
+  {
+    id: text('id').primaryKey(),
+    maintenanceRecordId: text('maintenanceRecordId').notNull(),
+    remarkId: text('remark_id').references(() => maintenanceRemarks.id, { onDelete: 'set null' }),
+    remark: text('remark').notNull(),
+    priceUsd: numeric('priceUsd', { precision: 30, scale: 6 }).notNull().default('0'),
+    priceKhr: numeric('priceKhr', { precision: 30, scale: 6 }).notNull().default('0'),
+    createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('maintenance_item_record_idx').on(table.maintenanceRecordId),
+    index('maintenance_item_remark_idx').on(table.remarkId),
   ],
 )

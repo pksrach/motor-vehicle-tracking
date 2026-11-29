@@ -708,6 +708,11 @@ body {
   min-height: 37px;
   white-space: nowrap;
 }
+.remark-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
 .remark-search {
   width: 100%;
   margin: 14px 0 5px;
@@ -761,11 +766,6 @@ body {
 }
 .remark-feedback.success {
   color: #87c6a3;
-}
-.remark-result-limit {
-  margin: 4px 0 8px;
-  color: #89909e;
-  font-size: 9px;
 }
 .remark-list-state {
   margin: 0;
