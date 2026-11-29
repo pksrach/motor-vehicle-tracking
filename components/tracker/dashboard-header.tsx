@@ -1,7 +1,7 @@
 'use client'
 
 import { useLingui } from '@lingui/react/macro'
-import { Menu, Settings2, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import type { DashboardSection } from '@/components/tracker/types'
 

@@ -9,31 +9,10 @@ import {
   useState,
   useTransition,
 } from 'react'
-import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { plural } from '@lingui/core/macro'
-import { useLingui, Trans } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useLanguage } from '@/components/i18n-provider'
-import { useLocalStorage } from '@/hooks/use-local-storage'
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Bike,
-  CarFront,
-  Check,
-  CirclePlus,
-  Clock3,
-  Edit,
-  FileText,
-  Gauge,
-  PenLine,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  Wrench,
-} from 'lucide-react'
+import { Gauge, PenLine, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import {
   createVehicle,
   deleteVehicle,
@@ -44,17 +23,12 @@ import {
 } from '@/app/actions/tracker'
 import { DashboardLoading } from '@/components/dashboard-loading'
 import { DashboardHeader } from '@/components/tracker/dashboard-header'
+import { GarageSection } from '@/components/tracker/garage-section'
 import { DashboardSidebar } from '@/components/tracker/dashboard-sidebar'
 import { ServiceDialog, VehicleDialog } from '@/components/tracker/maintenance-dialogs'
+import { OverviewSummary } from '@/components/tracker/overview-summary'
 import { RemarkManagement } from '@/components/tracker/remark-management'
-import { DashboardStat } from '@/components/tracker/stat-card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { ServiceHistorySection } from '@/components/tracker/service-history-section'
 import { useServiceHistoryLocalCache } from '@/lib/service-history-local-cache'
 import type {
   DashboardSection,
@@ -62,12 +36,8 @@ import type {
   MaintenanceVehicle,
 } from '@/components/tracker/types'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  serviceHistoryMaxPageSize,
-  serviceHistoryPageSize,
-  serviceHistoryPageSizeOptions,
-} from '@/lib/service-history'
-import { dateLabel, khr, maintenanceTotals, relativeDateParts, usd } from '@/lib/utils'
+import { serviceHistoryMaxPageSize, serviceHistoryPageSize } from '@/lib/service-history'
+import { dateLabel, usd } from '@/lib/utils'
 
 type Confirmation =
   { type: 'record'; recordId: string } | { type: 'vehicle'; vehicleId: string; vehicleName: string }
@@ -125,15 +95,6 @@ export function TrackerDashboard({
   const [refreshingHistoryFor, setRefreshingHistoryFor] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const loadMoreLockRef = useRef(false)
-  const historyLoadTriggerRef = useRef<HTMLDivElement>(null)
-  const historyScrollContainerRef = useRef<HTMLDivElement>(null)
-  const [storedHistoryFetchLimit, setHistoryFetchLimit] = useLocalStorage(
-    `motive:service-history-fetch-limit:${userId}`,
-    serviceHistoryPageSize,
-  )
-  const historyFetchLimit =
-    serviceHistoryPageSizeOptions.find((option) => option === storedHistoryFetchLimit) ??
-    serviceHistoryPageSize
   const [notice, setNotice] = useState('')
   const [noticeIsError, setNoticeIsError] = useState(false)
   const [currentTime, setCurrentTime] = useState<Date | null>(null)
@@ -174,7 +135,6 @@ export function TrackerDashboard({
       setSelectionReady(true)
     }
   }, [initialVehicles, storageKey])
-  const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<'vehicle' | 'service' | null>(null)
   const [editing, setEditing] = useState<MaintenanceRecord | null>(null)
   const [editingVehicle, setEditingVehicle] = useState<MaintenanceVehicle | null>(null)
@@ -308,19 +268,7 @@ export function TrackerDashboard({
     writeCachedHistoryProgress,
   ])
 
-  const filtered = useMemo(
-    () =>
-      records.filter((record) =>
-        record.items.some((item) => item.remark.toLowerCase().includes(query.toLowerCase())),
-      ),
-    [records, query],
-  )
   const latest = records[0]
-  const newestDate = latest ? new Date(latest.serviceDate) : null
-  const daysSince =
-    newestDate && currentTime
-      ? Math.max(0, Math.floor((currentTime.getTime() - newestDate.getTime()) / 86400000))
-      : null
   const greeting = currentTime
     ? currentTime.getHours() < 12
       ? t`morning`
@@ -329,145 +277,52 @@ export function TrackerDashboard({
         : t`evening`
     : null
   const name = displayName.split(' ')[0]
-  const recordedVisits = (count: number) =>
-    t`${plural(count, { one: '# recorded visit', other: '# recorded visits' })}`
-  const vehicleVisits = (count: number) => t`${plural(count, { one: 'visit', other: 'visits' })}`
-  const daysAgo = (count: number) => t`${count}d ago`
-  const serviceAgeLabel = (value: string) => {
-    if (!currentTime) return null
-    const { count, direction, unit } = relativeDateParts(value, currentTime)
-    if (count === 0) return t`Today`
-
-    if (direction === 'past') {
-      switch (unit) {
-        case 'day':
-          return t`${plural(count, { one: '# day ago', other: '# days ago' })}`
-        case 'week':
-          return t`${plural(count, { one: '# week ago', other: '# weeks ago' })}`
-        case 'month':
-          return t`${plural(count, { one: '# month ago', other: '# months ago' })}`
-        case 'year':
-          return t`${plural(count, { one: '# year ago', other: '# years ago' })}`
-      }
-    }
-
-    switch (unit) {
-      case 'day':
-        return t`${plural(count, { one: 'in # day', other: 'in # days' })}`
-      case 'week':
-        return t`${plural(count, { one: 'in # week', other: 'in # weeks' })}`
-      case 'month':
-        return t`${plural(count, { one: 'in # month', other: 'in # months' })}`
-      case 'year':
-        return t`${plural(count, { one: 'in # year', other: 'in # years' })}`
-    }
-  }
-
-  const loadMoreHistory = useCallback(async () => {
-    const vehicleId = selectedVehicleId
-    const currentHistory = selectedHistory
-    const cursor = currentHistory?.nextCursor
-    if (
-      !vehicleId ||
-      !currentHistory ||
-      !cursor ||
-      loadMoreLockRef.current ||
-      refreshingHistoryFor === vehicleId
-    )
-      return
-
-    loadMoreLockRef.current = true
-    setLoadingMore(true)
-    try {
-      const cachedPage = readCachedHistoryPage(vehicleId, cursor, historyFetchLimit)
-      const nextPage =
-        cachedPage ?? (await getVehicleServiceHistory(vehicleId, cursor, historyFetchLimit))
-      if (!cachedPage) writeCachedHistoryPage(vehicleId, nextPage, cursor, historyFetchLimit)
-      const updatedHistory = {
-        records: [...currentHistory.records, ...nextPage.records],
-        nextCursor: nextPage.nextCursor,
-        summary: nextPage.summary,
-      }
-      setHistory((current) =>
-        current?.vehicleId === vehicleId ? { vehicleId, ...updatedHistory } : current,
+  const loadMoreHistory = useCallback(
+    async (pageSize: number) => {
+      const vehicleId = selectedVehicleId
+      const currentHistory = selectedHistory
+      const cursor = currentHistory?.nextCursor
+      if (
+        !vehicleId ||
+        !currentHistory ||
+        !cursor ||
+        loadMoreLockRef.current ||
+        refreshingHistoryFor === vehicleId
       )
-      writeCachedHistoryProgress(vehicleId, updatedHistory)
-      setHistoryLoadErrorFor(null)
-    } catch {
-      setHistoryLoadErrorFor(vehicleId)
-    } finally {
-      loadMoreLockRef.current = false
-      setLoadingMore(false)
-    }
-  }, [
-    historyFetchLimit,
-    readCachedHistoryPage,
-    refreshingHistoryFor,
-    selectedHistory,
-    selectedVehicleId,
-    writeCachedHistoryPage,
-    writeCachedHistoryProgress,
-  ])
+        return
 
-  useEffect(() => {
-    const sentinel = historyLoadTriggerRef.current
-    if (
-      !sentinel ||
-      !selectedHistory?.nextCursor ||
-      loadingMore ||
-      refreshingHistoryFor === selectedVehicleId
-    )
-      return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) void loadMoreHistory()
-      },
-      { root: historyScrollContainerRef.current, rootMargin: '250px' },
-    )
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [
-    loadMoreHistory,
-    loadingMore,
-    refreshingHistoryFor,
-    selectedHistory?.nextCursor,
-    selectedVehicleId,
-  ])
-
-  const historyLoadMoreControl = selectedHistory?.nextCursor ? (
-    <div className="history-load-more">
-      <div className="history-page-size">
-        <span>{t`Records per fetch`}</span>
-        <Select
-          value={String(historyFetchLimit)}
-          onValueChange={(value) => {
-            const selectedOption = serviceHistoryPageSizeOptions.find(
-              (option) => String(option) === value,
-            )
-            if (selectedOption !== undefined) setHistoryFetchLimit(selectedOption)
-          }}
-        >
-          <SelectTrigger className="w-[76px]" size="sm" aria-label={t`Records per fetch`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {serviceHistoryPageSizeOptions.map((option) => (
-              <SelectItem key={option} value={String(option)}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      {(loadingMore || refreshingHistoryFor === selectedVehicleId) && (
-        <span className="history-load-status" role="status">
-          {t`Loading service history...`}
-        </span>
-      )}
-      <div ref={historyLoadTriggerRef} className="history-load-sentinel" aria-hidden="true" />
-    </div>
-  ) : null
+      loadMoreLockRef.current = true
+      setLoadingMore(true)
+      try {
+        const cachedPage = readCachedHistoryPage(vehicleId, cursor, pageSize)
+        const nextPage = cachedPage ?? (await getVehicleServiceHistory(vehicleId, cursor, pageSize))
+        if (!cachedPage) writeCachedHistoryPage(vehicleId, nextPage, cursor, pageSize)
+        const updatedHistory = {
+          records: [...currentHistory.records, ...nextPage.records],
+          nextCursor: nextPage.nextCursor,
+          summary: nextPage.summary,
+        }
+        setHistory((current) =>
+          current?.vehicleId === vehicleId ? { vehicleId, ...updatedHistory } : current,
+        )
+        writeCachedHistoryProgress(vehicleId, updatedHistory)
+        setHistoryLoadErrorFor(null)
+      } catch {
+        setHistoryLoadErrorFor(vehicleId)
+      } finally {
+        loadMoreLockRef.current = false
+        setLoadingMore(false)
+      }
+    },
+    [
+      readCachedHistoryPage,
+      refreshingHistoryFor,
+      selectedHistory,
+      selectedVehicleId,
+      writeCachedHistoryPage,
+      writeCachedHistoryProgress,
+    ],
+  )
 
   function selectVehicle(id: string) {
     setSelectedId(id)
@@ -586,304 +441,45 @@ export function TrackerDashboard({
                 {historyLoadError ? t`Could not load service history. Please try again.` : notice}
               </div>
             )}
-            <section
+            <OverviewSummary
               key={selectedVehicleId ?? 'no-vehicle'}
-              className="stat-grid vehicle-data-enter"
-              aria-label={t`Maintenance summary`}
-            >
-              <DashboardStat
-                icon={<Wrench size={17} />}
-                label={t`SERVICE VISITS`}
-                value={String(totalVisits).padStart(2, '0')}
-                note={totalVisits ? recordedVisits(totalVisits) : t`Start your service history`}
-                accent="amber"
-              />
-              <DashboardStat
-                icon={<ArrowUpRight size={17} />}
-                label={t`TOTAL SPENT · USD`}
-                value={usd(totals.usd, locale)}
-                valueTone="usd"
-                note={t`Across all service visits`}
-                accent="green"
-              />
-              <DashboardStat
-                icon={<Activity size={17} />}
-                label={t`TOTAL SPENT · KHR`}
-                value={khr(totals.khr, locale)}
-                valueTone="khr"
-                note={t`Cambodian riel`}
-                accent="blue"
-              />
-              <DashboardStat
-                icon={<Clock3 size={17} />}
-                label={t`LAST SERVICE`}
-                value={latest && daysSince !== null ? daysAgo(daysSince) : '—'}
-                note={latest ? dateLabel(latest.serviceDate, locale) : t`No visits yet`}
-                accent="violet"
-              />
-            </section>
+              totalVisits={totalVisits}
+              totals={totals}
+              latestServiceDate={latest?.serviceDate}
+              currentTime={currentTime}
+            />
 
             <section className="content-grid">
               <div className="primary-column">
-                <div className="section-heading" id="garage">
-                  <div>
-                    <div className="eyebrow">{t`YOUR VEHICLES`}</div>
-                    <h2>
-                      <Trans>Garage</Trans>{' '}
-                      <span className="subcount">
-                        {vehicles.length.toString().padStart(2, '0')}
-                      </span>
-                    </h2>
-                  </div>
-                  <button
-                    className="button quiet"
-                    onClick={() => {
-                      setEditingVehicle(null)
-                      setDialog('vehicle')
-                    }}
-                  >
-                    <CirclePlus size={16} /> {t`Add Motor Vehicle`}
-                  </button>
-                </div>
-                {vehicles.length ? (
-                  <div className="vehicle-list">
-                    {vehicles.map((vehicle) => (
-                      <button
-                        key={vehicle.id}
-                        className={`vehicle-card ${vehicle.id === selected?.id ? 'selected' : ''}`}
-                        onClick={() => selectVehicle(vehicle.id)}
-                        aria-pressed={vehicle.id === selected?.id}
-                      >
-                        <span className="vehicle-icon">
-                          {vehicle.name.toLowerCase().includes('motor') ||
-                          vehicle.name.toLowerCase().includes('bike') ? (
-                            <Bike size={20} />
-                          ) : (
-                            <CarFront size={21} />
-                          )}
-                        </span>
-                        <span className="vehicle-info">
-                          <strong>{vehicle.name}</strong>
-                          <small>
-                            {vehicle.plateNumber || t`No plate number`}
-                            {vehicle.id === selected?.id && (
-                              <>
-                                {' '}
-                                <i />{' '}
-                                {historyLoading
-                                  ? '…'
-                                  : `${totalVisits} ${vehicleVisits(totalVisits)}`}
-                              </>
-                            )}
-                          </small>
-                        </span>
-                        <span className="vehicle-select">
-                          {vehicle.id === selected?.id ? (
-                            <Check size={15} />
-                          ) : (
-                            <ArrowDownRight size={15} />
-                          )}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="empty-garage">
-                    <div className="empty-icon">
-                      <CarFront size={23} />
-                    </div>
-                    <strong>{t`Your garage is ready`}</strong>
-                    <span>{t`Add your first vehicle to start tracking its care.`}</span>
-                    <button
-                      className="button primary"
-                      onClick={() => {
-                        setEditingVehicle(null)
-                        setDialog('vehicle')
-                      }}
-                    >
-                      <CirclePlus size={16} /> {t`Add your first vehicle`}
-                    </button>
-                  </div>
-                )}
+                <GarageSection
+                  vehicles={vehicles}
+                  selectedVehicleId={selected?.id}
+                  historyLoading={historyLoading}
+                  totalVisits={totalVisits}
+                  onSelectVehicle={selectVehicle}
+                  onAddVehicle={() => {
+                    setEditingVehicle(null)
+                    setDialog('vehicle')
+                  }}
+                />
 
-                <div className="section-heading history-heading" id="timeline">
-                  <div>
-                    <div className="eyebrow">{t`THE COMPLETE PICTURE`}</div>
-                    <h2>{t`Service history`}</h2>
-                  </div>
-                  <div className="history-actions">
-                    <label className="search-field">
-                      <Search size={15} />
-                      <input
-                        aria-label={t`Filter service items`}
-                        placeholder={t`Find a part or service`}
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                      />
-                    </label>
-                    {selected && (
-                      <Link
-                        className="export-button"
-                        href={`/vehicles/export/${selected.id}/print`}
-                        target="_blank"
-                      >
-                        <FileText size={15} /> {t`Report`}
-                      </Link>
-                    )}
-                    <button
-                      className="button primary log-service-button"
-                      onClick={() => setDialog('service')}
-                      disabled={!selected}
-                    >
-                      <CirclePlus size={15} /> {t`Log a service`}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="history-scroll-region" ref={historyScrollContainerRef}>
-                  {!selected ? (
-                    <div className="empty-history">
-                      <div className="empty-icon">
-                        <Wrench size={22} />
-                      </div>
-                      <strong>{t`Your maintenance timeline starts here`}</strong>
-                      <span>{t`Add a vehicle, then log each service visit and its parts.`}</span>
-                    </div>
-                  ) : historyLoading ? (
-                    <div
-                      key={selectedVehicleId}
-                      className="empty-history history-state-enter"
-                      aria-live="polite"
-                    >
-                      <div className="empty-icon">
-                        <Wrench size={22} />
-                      </div>
-                      <strong>{t`Loading service history...`}</strong>
-                    </div>
-                  ) : filtered.length ? (
-                    <div key={selectedVehicleId} className="timeline history-state-enter">
-                      {filtered.map((record, index) => {
-                        const sum = maintenanceTotals(record.items)
-                        return (
-                          <article
-                            className={`timeline-row${index === 0 ? ' timeline-row-latest' : ''}`}
-                            key={record.id}
-                          >
-                            <div className="timeline-rail">
-                              {currentTime ? (
-                                <span className="timeline-age">
-                                  {serviceAgeLabel(record.serviceDate)}
-                                </span>
-                              ) : null}
-                              <span
-                                className={`timeline-node${index === 0 ? ' timeline-node-latest' : ''}`}
-                              >
-                                {index === 0 ? <span className="node-core" /> : null}
-                              </span>
-                            </div>
-                            <div
-                              className={`record-card${index === 0 ? ' record-card-latest' : ''}`}
-                            >
-                              <header className="record-head">
-                                <div>
-                                  <span className="record-date">
-                                    {dateLabel(record.serviceDate, locale)}
-                                  </span>
-                                  <span className="record-meta">
-                                    {record.odometerKm ? (
-                                      <span
-                                        className={`record-odometer${index === 0 ? '' : ' record-odometer-previous'}`}
-                                      >
-                                        <Gauge size={13} aria-hidden="true" />
-                                        {record.odometerKm.toLocaleString()} km
-                                      </span>
-                                    ) : (
-                                      t`Service visit`
-                                    )}
-                                    {index === 0 ? <b className="latest-tag">{t`LATEST`}</b> : null}
-                                  </span>
-                                </div>
-                                <div className="record-controls">
-                                  <button
-                                    aria-label={t`Edit service record`}
-                                    onClick={() => {
-                                      setEditing(record)
-                                      setDialog('service')
-                                    }}
-                                  >
-                                    <Edit size={15} />
-                                  </button>
-                                  <button
-                                    className="delete-record-button"
-                                    aria-label={t`Delete service record`}
-                                    onClick={() =>
-                                      setConfirmation({ type: 'record', recordId: record.id })
-                                    }
-                                  >
-                                    <Trash2 size={15} />
-                                  </button>
-                                </div>
-                              </header>
-                              <div className="item-list">
-                                {record.items.map((item) => (
-                                  <div className="service-item" key={item.id}>
-                                    <span className="item-point" aria-hidden="true" />
-                                    <span className="item-name">{item.remark}</span>
-                                    <span
-                                      className="item-price usd-price"
-                                      aria-hidden={Number(item.priceUsd) === 0}
-                                    >
-                                      {Number(item.priceUsd) !== 0 &&
-                                        usd(Number(item.priceUsd), locale)}
-                                    </span>
-                                    <span
-                                      className="item-price khr-price"
-                                      aria-hidden={Number(item.priceKhr) === 0}
-                                    >
-                                      {Number(item.priceKhr) !== 0 &&
-                                        khr(Number(item.priceKhr), locale)}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                              <footer className="record-total">
-                                <span>{t`VISIT TOTAL`}</span>
-                                <strong className="usd-price" aria-hidden={sum.usd === 0}>
-                                  {sum.usd !== 0 && usd(sum.usd, locale)}
-                                </strong>
-                                <strong className="khr-price" aria-hidden={sum.khr === 0}>
-                                  {sum.khr !== 0 && khr(sum.khr, locale)}
-                                </strong>
-                              </footer>
-                            </div>
-                          </article>
-                        )
-                      })}
-                      <div className="timeline-end">{t`↑  CHRONOLOGICAL PROGRESSION`}</div>
-                      {historyLoadMoreControl}
-                    </div>
-                  ) : (
-                    <div key={selectedVehicleId} className="empty-history history-state-enter">
-                      <div className="empty-icon">
-                        <Search size={21} />
-                      </div>
-                      <strong>
-                        {query ? t`No matching service items` : t`No service visits yet`}
-                      </strong>
-                      <span>
-                        {query
-                          ? t`Try another part name or clear your search.`
-                          : t`Your maintenance entries will appear here.`}
-                      </span>
-                      {!query && (
-                        <button className="text-button" onClick={() => setDialog('service')}>
-                          {t`Add the first service record`} <ArrowUpRight size={14} />
-                        </button>
-                      )}
-                      {historyLoadMoreControl}
-                    </div>
-                  )}
-                </div>
+                <ServiceHistorySection
+                  userId={userId}
+                  selected={selected}
+                  records={records}
+                  historyLoading={historyLoading}
+                  currentTime={currentTime}
+                  loadingMore={loadingMore}
+                  isRefreshing={refreshingHistoryFor === selectedVehicleId}
+                  hasMore={Boolean(selectedHistory?.nextCursor)}
+                  onLoadMore={loadMoreHistory}
+                  onAddService={() => setDialog('service')}
+                  onEditRecord={(record) => {
+                    setEditing(record)
+                    setDialog('service')
+                  }}
+                  onDeleteRecord={(recordId) => setConfirmation({ type: 'record', recordId })}
+                />
               </div>
               <aside className="insight-column">
                 <div
