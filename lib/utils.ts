@@ -76,6 +76,37 @@ export function dateLabel(value: string, locale: Locale) {
   }).format(date)
 }
 
+export function relativeDateParts(value: string, now: Date) {
+  const elapsedDays = (now.getTime() - new Date(value).getTime()) / 86400000
+  const absoluteDays = Math.abs(elapsedDays)
+  if (absoluteDays < 7) {
+    return {
+      count: Math.floor(absoluteDays),
+      unit: 'day' as const,
+      direction: elapsedDays > 0 ? ('past' as const) : ('future' as const),
+    }
+  }
+  if (absoluteDays < 30) {
+    return {
+      count: Math.floor(absoluteDays / 7),
+      unit: 'week' as const,
+      direction: elapsedDays > 0 ? ('past' as const) : ('future' as const),
+    }
+  }
+  if (absoluteDays < 365) {
+    return {
+      count: Math.floor(absoluteDays / 30),
+      unit: 'month' as const,
+      direction: elapsedDays > 0 ? ('past' as const) : ('future' as const),
+    }
+  }
+  return {
+    count: Math.floor(absoluteDays / 365),
+    unit: 'year' as const,
+    direction: elapsedDays > 0 ? ('past' as const) : ('future' as const),
+  }
+}
+
 type MaintenanceCostItem = {
   priceUsd: string
   priceKhr: string

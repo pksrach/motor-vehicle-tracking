@@ -834,7 +834,7 @@ body {
 }
 .timeline:before {
   position: absolute;
-  left: 9px;
+  left: 83px;
   top: 10px;
   bottom: 34px;
   width: 1px;
@@ -844,14 +844,23 @@ body {
 .timeline-row {
   position: relative;
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr);
+  grid-template-columns: 90px minmax(0, 1fr);
   gap: 11px;
   margin-bottom: 11px;
 }
 .timeline-rail {
   position: relative;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13px;
+  align-items: start;
+  gap: 7px;
+}
+.timeline-age {
+  margin-top: 17px;
+  color: #aab2bd;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: right;
 }
 .timeline-node {
   z-index: 1;
@@ -1009,7 +1018,7 @@ body {
   font-weight: 650;
 }
 .timeline-end {
-  padding: 0 0 0 30px;
+  padding: 0 0 0 101px;
   color: #9098a4;
   font-size: 8px;
   font-weight: 700;
@@ -1803,7 +1812,19 @@ body {
   }
   .timeline-row {
     gap: 8px;
-    grid-template-columns: 17px minmax(0, 1fr);
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+  .timeline:before {
+    left: 71px;
+  }
+  .timeline-rail {
+    gap: 5px;
+  }
+  .timeline-age {
+    font-size: 9px;
+  }
+  .timeline-end {
+    padding-left: 86px;
   }
   .history-scroll-region {
     max-height: min(58vh, 480px);

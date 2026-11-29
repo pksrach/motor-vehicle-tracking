@@ -68,7 +68,7 @@ import {
   serviceHistoryPageSize,
   serviceHistoryPageSizeOptions,
 } from '@/lib/service-history'
-import { dateLabel, khr, maintenanceTotals, usd } from '@/lib/utils'
+import { dateLabel, khr, maintenanceTotals, relativeDateParts, usd } from '@/lib/utils'
 
 type Confirmation =
   { type: 'record'; recordId: string } | { type: 'vehicle'; vehicleId: string; vehicleName: string }
@@ -318,6 +318,35 @@ export function TrackerDashboard({
     t`${plural(count, { one: '# recorded visit', other: '# recorded visits' })}`
   const vehicleVisits = (count: number) => t`${plural(count, { one: 'visit', other: 'visits' })}`
   const daysAgo = (count: number) => t`${count}d ago`
+  const serviceAgeLabel = (value: string) => {
+    if (!currentTime) return null
+    const { count, direction, unit } = relativeDateParts(value, currentTime)
+    if (count === 0) return t`Today`
+
+    if (direction === 'past') {
+      switch (unit) {
+        case 'day':
+          return t`${plural(count, { one: '# day ago', other: '# days ago' })}`
+        case 'week':
+          return t`${plural(count, { one: '# week ago', other: '# weeks ago' })}`
+        case 'month':
+          return t`${plural(count, { one: '# month ago', other: '# months ago' })}`
+        case 'year':
+          return t`${plural(count, { one: '# year ago', other: '# years ago' })}`
+      }
+    }
+
+    switch (unit) {
+      case 'day':
+        return t`${plural(count, { one: 'in # day', other: 'in # days' })}`
+      case 'week':
+        return t`${plural(count, { one: 'in # week', other: 'in # weeks' })}`
+      case 'month':
+        return t`${plural(count, { one: 'in # month', other: 'in # months' })}`
+      case 'year':
+        return t`${plural(count, { one: 'in # year', other: 'in # years' })}`
+    }
+  }
 
   const loadMoreHistory = useCallback(async () => {
     const vehicleId = selectedVehicleId
@@ -719,6 +748,11 @@ export function TrackerDashboard({
                         return (
                           <article className="timeline-row" key={record.id}>
                             <div className="timeline-rail">
+                              {currentTime ? (
+                                <span className="timeline-age">
+                                  {serviceAgeLabel(record.serviceDate)}
+                                </span>
+                              ) : null}
                               <span className="timeline-node">
                                 {index === 0 ? <span className="node-core" /> : null}
                               </span>
