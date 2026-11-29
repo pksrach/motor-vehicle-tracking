@@ -41,7 +41,7 @@ export function DashboardLoading() {
           <span className="loading-block loading-action" />
         </section>
         <section className="stat-grid" aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <div className="stat-card loading-stat" key={index}>
               <span className="loading-block loading-stat-icon" />
               <span className="loading-block loading-stat-label" />

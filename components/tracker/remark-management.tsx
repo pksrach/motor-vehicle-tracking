@@ -258,6 +258,11 @@ export function RemarkPicker({
   const [options, setOptions] = useState<RemarkOption[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const normalizedQuery = query.trim()
+  const exactMatch = options.find(
+    (option) => option.name.toLowerCase() === normalizedQuery.toLowerCase(),
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -290,12 +295,39 @@ export function RemarkPicker({
   }, [query, t])
 
   useEffect(() => {
-    if (query && options.some((option) => option.name === query)) onSelect(query)
-  }, [onSelect, options, query])
+    if (normalizedQuery && exactMatch) onSelect(exactMatch.name)
+  }, [exactMatch, normalizedQuery, onSelect])
 
   function updateQuery(nextValue: string) {
     setQuery(nextValue)
-    onSelect(options.some((option) => option.name === nextValue) ? nextValue : '')
+    setLoading(true)
+    setError('')
+    const matchingOption = options.find(
+      (option) => option.name.toLowerCase() === nextValue.trim().toLowerCase(),
+    )
+    onSelect(matchingOption?.name ?? '')
+  }
+
+  async function addRemark() {
+    if (!normalizedQuery || exactMatch || creating || loading) return
+    setCreating(true)
+    setError('')
+    try {
+      const savedName = await createMaintenanceRemark(normalizedQuery)
+      setOptions([{ id: savedName, name: savedName }])
+      setQuery(savedName)
+      onSelect(savedName)
+    } catch (createError) {
+      setError(
+        createError instanceof Error
+          ? createError.message === 'Remark already exists'
+            ? t`A remark with this name already exists.`
+            : createError.message
+          : t`Could not save remark. Please try again.`,
+      )
+    } finally {
+      setCreating(false)
+    }
   }
 
   return (
@@ -319,8 +351,22 @@ export function RemarkPicker({
       {loading && <span className="remark-picker-message">{t`Searching remarks...`}</span>}
       {!loading && !error && options.length === 0 && (
         <span className="remark-picker-message">
-          {t`No matching remarks. Create one from Remarks in the sidebar.`}
+          {normalizedQuery
+            ? t`No matching remarks.`
+            : t`No remarks yet. Type a name to create one.`}
         </span>
+      )}
+      {!loading && !error && normalizedQuery && !exactMatch && (
+        <button
+          type="button"
+          className="remark-picker-create"
+          disabled={creating}
+          onClick={addRemark}
+        >
+          <CirclePlus size={13} />
+          {creating ? t`Adding...` : t`Add remark`}
+          <strong>{normalizedQuery}</strong>
+        </button>
       )}
       {error && (
         <span className="remark-picker-message error" role="alert">

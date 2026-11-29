@@ -21,6 +21,7 @@ export const serviceHistoryPageSchema = z.object({
       id: z.string(),
       serviceDate: z.string().datetime(),
       odometerKm: z.number().nullable(),
+      trackOdometer: z.boolean(),
       items: z.array(
         z.object({
           id: z.string(),
@@ -40,6 +41,12 @@ export const serviceHistoryPageSchema = z.object({
       usd: z.number(),
       khr: z.number(),
     }),
+    latestOdometer: z
+      .object({
+        odometerKm: z.number().int().nonnegative(),
+        serviceDate: z.string().datetime(),
+      })
+      .nullable(),
   }),
 })
 

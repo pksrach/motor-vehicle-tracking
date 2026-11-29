@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm'
-import { pgTable, text, timestamp, integer, numeric, index, uniqueIndex } from 'drizzle-orm/pg-core'
+import {
+  pgTable,
+  text,
+  timestamp,
+  integer,
+  numeric,
+  boolean,
+  index,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
 
 export const users = pgTable('user', {
   id: text('id').primaryKey(),
@@ -32,6 +41,7 @@ export const maintenanceRecords = pgTable(
     vehicleId: text('vehicleId').notNull(),
     serviceDate: timestamp('serviceDate', { withTimezone: true }).notNull(),
     odometerKm: integer('odometerKm'),
+    trackOdometer: boolean('trackOdometer').notNull().default(false),
     createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -24,9 +24,26 @@ const statements = [
     "vehicleId" text NOT NULL,
     "serviceDate" timestamp with time zone NOT NULL,
     "odometerKm" integer,
+    "trackOdometer" boolean NOT NULL DEFAULT false,
     "createdAt" timestamp with time zone NOT NULL DEFAULT now(),
     "updatedAt" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  `DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'maintenance_record'
+          AND column_name = 'trackOdometer'
+      ) THEN
+        ALTER TABLE "maintenance_record"
+          ADD COLUMN "trackOdometer" boolean NOT NULL DEFAULT true;
+        ALTER TABLE "maintenance_record"
+          ALTER COLUMN "trackOdometer" SET DEFAULT false;
+      END IF;
+    END
+  $$`,
   `CREATE TABLE IF NOT EXISTS "maintenance_item" (
     "id" text PRIMARY KEY,
     "maintenanceRecordId" text NOT NULL,

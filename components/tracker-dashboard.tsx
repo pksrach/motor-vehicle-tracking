@@ -83,6 +83,7 @@ export function TrackerDashboard({
     Unauthorized: t`Unauthorized`,
     'Vehicle not found or access denied': t`Vehicle not found or access denied`,
     'Invalid service date': t`Invalid service date`,
+    'Odometer is required to track it': t`Enter an odometer reading to track it.`,
     'Record not found or access denied': t`Record not found or access denied`,
     'Remark already exists': t`A remark with this name already exists.`,
     'Remark not found or access denied': t`Remark not found or access denied`,
@@ -149,6 +150,7 @@ export function TrackerDashboard({
   const records = useMemo(() => selectedHistory?.records ?? [], [selectedHistory])
   const totalVisits = selectedHistory?.summary.totalVisits ?? 0
   const totals = selectedHistory?.summary.totals ?? emptyTotals
+  const latestOdometer = selectedHistory?.summary.latestOdometer ?? null
   const historyLoading = Boolean(
     selectionReady &&
     selectedVehicleId &&
@@ -446,6 +448,7 @@ export function TrackerDashboard({
               totalVisits={totalVisits}
               totals={totals}
               latestServiceDate={latest?.serviceDate}
+              latestOdometer={latestOdometer}
               currentTime={currentTime}
             />
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import { Check, CirclePlus, Pencil, X } from 'lucide-react'
 import { useLanguage } from '@/components/i18n-provider'
@@ -13,8 +13,15 @@ type VehicleFormValues = { name: string; plateNumber?: string; notes?: string }
 type MaintenanceFormValues = {
   vehicleId: string
   serviceDate: string
+  timeZoneOffsetMinutes: number
   odometerKm?: number
+  trackOdometer: boolean
   items: { remark: string; priceUsd: number; priceKhr: number }[]
+}
+
+function localDateInputValue(date: Date) {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+  return localDate.toISOString().slice(0, 10)
 }
 
 export function VehicleDialog({
@@ -108,10 +115,10 @@ export function ServiceDialog({
 }) {
   const { t } = useLingui()
   const { locale } = useLanguage()
-  const [serviceDate, setDate] = useState(
-    initial ? initial.serviceDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
-  )
+  const today = localDateInputValue(new Date())
+  const [serviceDate, setDate] = useState(initial ? initial.serviceDate.slice(0, 10) : today)
   const [odometerKm, setOdometer] = useState(initial?.odometerKm?.toString() ?? '')
+  const [trackOdometer, setTrackOdometer] = useState(initial?.trackOdometer ?? false)
   const [items, setItems] = useState(
     initial?.items.map((item) => ({
       remark: item.remark,
@@ -227,7 +234,9 @@ export function ServiceDialog({
             onSave({
               vehicleId: vehicle.id,
               serviceDate,
+              timeZoneOffsetMinutes: new Date().getTimezoneOffset(),
               odometerKm: odometerKm ? Number(odometerKm) : undefined,
+              trackOdometer,
               items: items.map((item) => ({
                 remark: item.remark,
                 priceUsd: Number(item.priceUsd || 0),
@@ -242,22 +251,33 @@ export function ServiceDialog({
               <input
                 type="date"
                 required
+                max={today}
                 value={serviceDate}
                 onChange={(event) => setDate(event.target.value)}
               />
             </label>
-            <label className="form-label">
-              <span className="form-label-heading">
+            <div className="form-label">
+              <label className="form-label-heading" htmlFor="service-odometer">
                 {t`Odometer`} <span>{t`KM`}</span>
-              </span>
+              </label>
               <input
+                id="service-odometer"
                 type="number"
                 min="0"
+                required={trackOdometer}
                 placeholder={t`Optional`}
                 value={odometerKm}
                 onChange={(event) => setOdometer(event.target.value)}
               />
-            </label>
+              <label className="odometer-track-control">
+                <input
+                  type="checkbox"
+                  checked={trackOdometer}
+                  onChange={(event) => setTrackOdometer(event.target.checked)}
+                />
+                {t`Track odometer`}
+              </label>
+            </div>
           </div>
           <div className="line-items-title">
             <strong>{t`Work & parts`}</strong>
@@ -511,6 +531,16 @@ function Modal({
   children: React.ReactNode
 }) {
   const { t } = useLingui()
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
   return (
     <div
       className="modal-backdrop"

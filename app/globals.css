@@ -502,7 +502,7 @@ body {
 }
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin: 1px 0 29px;
 }
@@ -789,6 +789,27 @@ body {
   color: #89909e;
   font-size: 9px;
   font-weight: 400;
+}
+.remark-picker-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f0b35d;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+.remark-picker-create strong {
+  color: #e4e8ed;
+  font-weight: 600;
+}
+.remark-picker-create:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 .remark-feedback {
   margin: 8px 0;
@@ -1379,6 +1400,22 @@ body {
 .form-label textarea::placeholder {
   color: #6e7784;
 }
+.odometer-track-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #969eaa;
+  font-size: 9px;
+  font-weight: 500;
+}
+.odometer-track-control input {
+  width: 14px;
+  height: 14px;
+  min-height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: #e8ae57;
+}
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1434,7 +1471,7 @@ body {
 }
 .line-items-table {
   width: 100%;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: collapse;
   background: #161c25;
   text-align: left;
@@ -1455,12 +1492,6 @@ body {
 .line-items-table th:first-child,
 .line-items-table td:first-child {
   padding-left: 12px;
-}
-.line-items-table th:nth-child(n + 2):nth-child(-n + 3) {
-  width: 105px;
-}
-.line-items-table th:last-child {
-  width: 42px;
 }
 .line-items-table .empty-items {
   padding: 16px 12px;
@@ -2110,9 +2141,6 @@ body {
   }
   .item-entry-form {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .line-items-table {
-    min-width: 650px;
   }
   .item-entry-remark,
   .item-add-button {

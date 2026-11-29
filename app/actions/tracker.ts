@@ -1,7 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull, lt, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { auth } from '@/auth'
@@ -29,7 +29,9 @@ const remarkSearchSchema = z.string().trim().max(160)
 const recordSchema = z.object({
   vehicleId: z.string().min(1),
   serviceDate: z.string().min(1),
+  timeZoneOffsetMinutes: z.number().int().min(-840).max(840),
   odometerKm: z.number().int().nonnegative().optional(),
+  trackOdometer: z.boolean(),
   items: z
     .array(
       z.object({
@@ -53,6 +55,7 @@ const recordSchema = z.object({
 type ServiceHistorySummary = {
   totalVisits: number
   totals: { usd: number; khr: number }
+  latestOdometer: { odometerKm: number; serviceDate: string } | null
 }
 type ProcessCacheEntry<T> = { value: T; expiresAt: number }
 
@@ -100,21 +103,48 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
   const cachedSummary = readProcessCache(serviceHistorySummaryCache, key)
   if (cachedSummary) return cachedSummary
 
-  const [result] = await db
-    .select({
-      totalVisits: sql<number>`count(distinct ${maintenanceRecords.id})::int`,
-      totalUsd: sql<string>`coalesce(sum(${maintenanceItems.priceUsd}), 0)::text`,
-      totalKhr: sql<string>`coalesce(sum(${maintenanceItems.priceKhr}), 0)::text`,
-    })
-    .from(maintenanceRecords)
-    .leftJoin(maintenanceItems, eq(maintenanceItems.maintenanceRecordId, maintenanceRecords.id))
-    .where(and(eq(maintenanceRecords.vehicleId, vehicleId), eq(maintenanceRecords.userId, userId)))
+  const [[result], [latestOdometer]] = await Promise.all([
+    db
+      .select({
+        totalVisits: sql<number>`count(distinct ${maintenanceRecords.id})::int`,
+        totalUsd: sql<string>`coalesce(sum(${maintenanceItems.priceUsd}), 0)::text`,
+        totalKhr: sql<string>`coalesce(sum(${maintenanceItems.priceKhr}), 0)::text`,
+      })
+      .from(maintenanceRecords)
+      .leftJoin(maintenanceItems, eq(maintenanceItems.maintenanceRecordId, maintenanceRecords.id))
+      .where(
+        and(eq(maintenanceRecords.vehicleId, vehicleId), eq(maintenanceRecords.userId, userId)),
+      ),
+    db
+      .select({
+        odometerKm: maintenanceRecords.odometerKm,
+        serviceDate: maintenanceRecords.serviceDate,
+      })
+      .from(maintenanceRecords)
+      .where(
+        and(
+          eq(maintenanceRecords.vehicleId, vehicleId),
+          eq(maintenanceRecords.userId, userId),
+          eq(maintenanceRecords.trackOdometer, true),
+          isNotNull(maintenanceRecords.odometerKm),
+        ),
+      )
+      .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
+      .limit(1),
+  ])
   const summary = {
     totalVisits: result?.totalVisits ?? 0,
     totals: {
       usd: Number(result?.totalUsd ?? '0'),
       khr: Number(result?.totalKhr ?? '0'),
     },
+    latestOdometer:
+      latestOdometer && latestOdometer.odometerKm !== null
+        ? {
+            odometerKm: latestOdometer.odometerKm,
+            serviceDate: latestOdometer.serviceDate.toISOString(),
+          }
+        : null,
   }
   writeProcessCache(serviceHistorySummaryCache, key, summary)
   return summary
@@ -344,6 +374,7 @@ export async function getVehicleServiceHistory(
     id: record.id,
     serviceDate: record.serviceDate.toISOString(),
     odometerKm: record.odometerKm,
+    trackOdometer: record.trackOdometer,
     items: itemsByRecord.get(record.id) ?? [],
   }))
   const lastRecord = pageRecords[pageRecords.length - 1]
@@ -360,8 +391,14 @@ export async function getVehicleServiceHistory(
 export async function saveMaintenance(input: unknown, recordId?: string) {
   const userId = await currentUserId()
   const data = recordSchema.parse(input)
+  if (data.trackOdometer && data.odometerKm === undefined)
+    throw new Error('Odometer is required to track it')
   const date = new Date(`${data.serviceDate}T12:00:00`)
-  if (Number.isNaN(date.getTime())) throw new Error('Invalid service date')
+  const clientToday = new Date(Date.now() - data.timeZoneOffsetMinutes * 60_000)
+    .toISOString()
+    .slice(0, 10)
+  if (Number.isNaN(date.getTime()) || data.serviceDate > clientToday)
+    throw new Error('Invalid service date')
   const requestedRemarks = [...new Set(data.items.map((item) => item.remark.toLowerCase()))]
   const ownedRemarks = await db
     .select({ id: maintenanceRemarks.id, name: maintenanceRemarks.name })
@@ -403,6 +440,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
           vehicleId: data.vehicleId,
           serviceDate: date,
           odometerKm: data.odometerKm ?? null,
+          trackOdometer: data.trackOdometer,
           updatedAt: new Date(),
         })
         .where(and(eq(maintenanceRecords.id, recordId), eq(maintenanceRecords.userId, userId)))
@@ -415,6 +453,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
         vehicleId: data.vehicleId,
         serviceDate: date,
         odometerKm: data.odometerKm ?? null,
+        trackOdometer: data.trackOdometer,
       })
     }
     await tx.insert(maintenanceItems).values(

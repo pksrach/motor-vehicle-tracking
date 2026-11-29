@@ -11,6 +11,7 @@ export type MaintenanceRecord = {
   id: string
   serviceDate: string
   odometerKm: number | null
+  trackOdometer: boolean
   items: MaintenanceItem[]
 }
 
