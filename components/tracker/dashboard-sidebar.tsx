@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import { useLingui } from '@lingui/react/macro'
-import { Activity, CarFront, ChevronDown, Clock3, Gauge, ShieldCheck, Tags } from 'lucide-react'
+import { Activity, CarFront, ChevronDown, Clock3, Gauge, ShieldCheck, Tags, X } from 'lucide-react'
 import type { DashboardSection } from '@/components/tracker/types'
 
 export function DashboardSidebar({
@@ -11,11 +11,15 @@ export function DashboardSidebar({
   displayName,
   vehicleCount,
   onNavigate,
+  isMobileOpen,
+  onClose,
 }: {
   activeSection: DashboardSection
   displayName: string
   vehicleCount: number
   onNavigate: (section: DashboardSection) => void
+  isMobileOpen: boolean
+  onClose: () => void
 }) {
   const { t } = useLingui()
 
@@ -28,6 +32,7 @@ export function DashboardSidebar({
         onClick={(event) => {
           event.preventDefault()
           onNavigate(section)
+          onClose()
         }}
       >
         {label}
@@ -36,7 +41,11 @@ export function DashboardSidebar({
   }
 
   return (
-    <aside className="sidebar">
+    <aside
+      id="dashboard-sidebar"
+      className={`sidebar${isMobileOpen ? ' mobile-open' : ''}`}
+      aria-label={t`Workspace navigation`}
+    >
       <Link href="/" className="brand">
         <span className="brand-mark">
           <Gauge size={19} />
@@ -46,6 +55,14 @@ export function DashboardSidebar({
           <small>VEHICLE CARE</small>
         </span>
       </Link>
+      <button
+        className="sidebar-close icon-button"
+        type="button"
+        aria-label={t`Close navigation menu`}
+        onClick={onClose}
+      >
+        <X size={17} />
+      </button>
       <div className="nav-label">{t`WORKSPACE`}</div>
       {sectionLink(
         'overview',

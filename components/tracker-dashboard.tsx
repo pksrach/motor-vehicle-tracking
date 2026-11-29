@@ -28,6 +28,7 @@ import {
   Edit,
   FileText,
   Gauge,
+  Menu,
   PenLine,
   Search,
   Settings2,
@@ -35,6 +36,7 @@ import {
   Sparkles,
   Trash2,
   Wrench,
+  X,
 } from 'lucide-react'
 import {
   createVehicle,
@@ -138,7 +140,23 @@ export function TrackerDashboard({
   const [notice, setNotice] = useState('')
   const [noticeIsError, setNoticeIsError] = useState(false)
   const [currentTime, setCurrentTime] = useState<Date | null>(null)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const storageKey = `motive:selectedVehicle:${userId}`
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileMenuOpen(false)
+    }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [isMobileMenuOpen])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setCurrentTime(new Date()), 0)
@@ -531,7 +549,17 @@ export function TrackerDashboard({
         displayName={displayName}
         vehicleCount={vehicles.length}
         onNavigate={navigateToSection}
+        isMobileOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
       />
+      {isMobileMenuOpen ? (
+        <button
+          className="mobile-menu-backdrop"
+          type="button"
+          aria-label={t`Close navigation menu`}
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      ) : null}
 
       <main className="main" id="overview">
         <header className="topbar">
@@ -550,8 +578,15 @@ export function TrackerDashboard({
               <i /> {t`All systems ready`}
             </span>
             <LanguageSwitcher />
-            <button className="icon-button" aria-label={t`Settings`}>
-              <Settings2 size={18} />
+            <button
+              className="mobile-menu-toggle icon-button"
+              type="button"
+              aria-label={isMobileMenuOpen ? t`Close navigation menu` : t`Open navigation menu`}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="dashboard-sidebar"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </header>
