@@ -543,6 +543,12 @@ body {
   letter-spacing: -0.7px;
   line-height: 1.1;
 }
+.stat-value.usd-price {
+  color: #f0c674;
+}
+.stat-value.khr-price {
+  color: #83c7b2;
+}
 .stat-note {
   margin-top: 7px;
   color: #8e96a2;
@@ -850,7 +856,7 @@ body {
 }
 .timeline:before {
   position: absolute;
-  left: 105px;
+  left: 93px;
   top: 10px;
   bottom: 34px;
   width: 1px;
@@ -860,7 +866,7 @@ body {
 .timeline-row {
   position: relative;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 100px minmax(0, 1fr);
   gap: 11px;
   margin-bottom: 11px;
 }
@@ -873,6 +879,7 @@ body {
 }
 .timeline-age {
   margin-top: 17px;
+  width: max-content;
   max-width: none;
   justify-self: end;
   padding: 4px 7px;
@@ -1107,7 +1114,7 @@ body {
   font-weight: 650;
 }
 .timeline-end {
-  padding: 0 0 0 123px;
+  padding: 0 0 0 111px;
   color: #9098a4;
   font-size: 8px;
   font-weight: 700;
@@ -1901,10 +1908,10 @@ body {
   }
   .timeline-row {
     gap: 8px;
-    grid-template-columns: 98px minmax(0, 1fr);
+    grid-template-columns: 90px minmax(0, 1fr);
   }
   .timeline:before {
-    left: 91px;
+    left: 83px;
   }
   .timeline-rail {
     gap: 5px;
@@ -1913,7 +1920,7 @@ body {
     font-size: 9px;
   }
   .timeline-end {
-    padding-left: 106px;
+    padding-left: 98px;
   }
   .history-scroll-region {
     max-height: min(58vh, 480px);

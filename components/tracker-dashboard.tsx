@@ -593,6 +593,7 @@ export function TrackerDashboard({
                 icon={<ArrowUpRight size={17} />}
                 label={t`TOTAL SPENT · USD`}
                 value={usd(totals.usd, locale)}
+                valueTone="usd"
                 note={t`Across all service visits`}
                 accent="green"
               />
@@ -600,6 +601,7 @@ export function TrackerDashboard({
                 icon={<Activity size={17} />}
                 label={t`TOTAL SPENT · KHR`}
                 value={khr(totals.khr, locale)}
+                valueTone="khr"
                 note={t`Cambodian riel`}
                 accent="blue"
               />
