@@ -746,7 +746,10 @@ export function TrackerDashboard({
                       {filtered.map((record, index) => {
                         const sum = maintenanceTotals(record.items)
                         return (
-                          <article className="timeline-row" key={record.id}>
+                          <article
+                            className={`timeline-row${index === 0 ? ' timeline-row-latest' : ''}`}
+                            key={record.id}
+                          >
                             <div className="timeline-rail">
                               {currentTime ? (
                                 <span className="timeline-age">

@@ -8,7 +8,7 @@ msgstr ""
 msgid "Your garage is ready"
 msgstr "Your garage is ready"
 
-#: components/tracker-dashboard.tsx:858
+#: components/tracker-dashboard.tsx:861
 msgid "Add the first service record"
 msgstr "Add the first service record"
 
@@ -53,7 +53,7 @@ msgstr "Remembered."
 msgid "Remark name"
 msgstr "Remark name"
 
-#: components/tracker-dashboard.tsx:976
+#: components/tracker-dashboard.tsx:979
 msgid "Service visit updated."
 msgstr "Service visit updated."
 
@@ -61,7 +61,7 @@ msgstr "Service visit updated."
 msgid "Invalid service date"
 msgstr "Invalid service date"
 
-#: components/tracker-dashboard.tsx:877
+#: components/tracker-dashboard.tsx:880
 msgid "PLATE NOT ADDED"
 msgstr "PLATE NOT ADDED"
 
@@ -122,7 +122,7 @@ msgstr "Overview"
 msgid "Driver"
 msgstr "Driver"
 
-#: components/tracker-dashboard.tsx:786
+#: components/tracker-dashboard.tsx:789
 msgid "Edit service record"
 msgstr "Edit service record"
 
@@ -150,11 +150,11 @@ msgstr "Actions"
 msgid "No visits yet"
 msgstr "No visits yet"
 
-#: components/tracker-dashboard.tsx:925
+#: components/tracker-dashboard.tsx:928
 msgid "Small checks."
 msgstr "Small checks."
 
-#: components/tracker-dashboard.tsx:989
+#: components/tracker-dashboard.tsx:992
 msgid "Delete visit"
 msgstr "Delete visit"
 
@@ -188,7 +188,7 @@ msgstr "Password"
 msgid "Maintenance summary"
 msgstr "Maintenance summary"
 
-#: components/tracker-dashboard.tsx:923
+#: components/tracker-dashboard.tsx:926
 msgid "A LITTLE HEAD START"
 msgstr "A LITTLE HEAD START"
 
@@ -226,7 +226,7 @@ msgstr "Email address"
 msgid "Price KHR"
 msgstr "Price KHR"
 
-#: components/tracker-dashboard.tsx:916
+#: components/tracker-dashboard.tsx:919
 msgid "Choose a vehicle to see its details."
 msgstr "Choose a vehicle to see its details."
 
@@ -234,7 +234,7 @@ msgstr "Choose a vehicle to see its details."
 msgid "Every mile."
 msgstr "Every mile."
 
-#: components/tracker-dashboard.tsx:983
+#: components/tracker-dashboard.tsx:986
 msgid "Delete service visit?"
 msgstr "Delete service visit?"
 
@@ -242,8 +242,8 @@ msgstr "Delete service visit?"
 msgid "Remark deleted."
 msgstr "Remark deleted."
 
-#: components/tracker-dashboard.tsx:912
-#: components/tracker-dashboard.tsx:989
+#: components/tracker-dashboard.tsx:915
+#: components/tracker-dashboard.tsx:992
 msgid "Remove vehicle"
 msgstr "Remove vehicle"
 
@@ -251,7 +251,7 @@ msgstr "Remove vehicle"
 msgid "No maintenance entries recorded yet."
 msgstr "No maintenance entries recorded yet."
 
-#: components/tracker-dashboard.tsx:840
+#: components/tracker-dashboard.tsx:843
 msgid "↑  CHRONOLOGICAL PROGRESSION"
 msgstr "↑  CHRONOLOGICAL PROGRESSION"
 
@@ -411,7 +411,7 @@ msgstr "Back to overview"
 msgid "OPTIONAL"
 msgstr "OPTIONAL"
 
-#: components/tracker-dashboard.tsx:853
+#: components/tracker-dashboard.tsx:856
 msgid "Try another part name or clear your search."
 msgstr "Try another part name or clear your search."
 
@@ -447,7 +447,7 @@ msgstr "{count, plural, one {# year ago} other {# years ago}}"
 msgid "Record the visit and the work completed."
 msgstr "Record the visit and the work completed."
 
-#: components/tracker-dashboard.tsx:900
+#: components/tracker-dashboard.tsx:903
 #: components/tracker/maintenance-dialogs.tsx:38
 msgid "Edit vehicle details"
 msgstr "Edit vehicle details"
@@ -520,7 +520,7 @@ msgstr "{count, plural, one {in # week} other {in # weeks}}"
 msgid "morning"
 msgstr "morning"
 
-#: components/tracker-dashboard.tsx:872
+#: components/tracker-dashboard.tsx:875
 msgid "CURRENT VEHICLE"
 msgstr "CURRENT VEHICLE"
 
@@ -552,7 +552,7 @@ msgstr "Remove line item?"
 msgid "No remarks yet. Add one above."
 msgstr "No remarks yet. Add one above."
 
-#: components/tracker-dashboard.tsx:849
+#: components/tracker-dashboard.tsx:852
 msgid "No service visits yet"
 msgstr "No service visits yet"
 
@@ -572,7 +572,7 @@ msgstr "Plate number"
 msgid "Loading your vehicle dashboard"
 msgstr "Loading your vehicle dashboard"
 
-#: components/tracker-dashboard.tsx:886
+#: components/tracker-dashboard.tsx:889
 msgid "Last service"
 msgstr "Last service"
 
@@ -596,11 +596,11 @@ msgstr "Your account is ready. Please sign in to continue."
 msgid "GRAND TOTAL"
 msgstr "GRAND TOTAL"
 
-#: components/tracker-dashboard.tsx:986
+#: components/tracker-dashboard.tsx:989
 msgid "Delete this service visit and its line items?"
 msgstr "Delete this service visit and its line items?"
 
-#: components/tracker-dashboard.tsx:935
+#: components/tracker-dashboard.tsx:938
 msgid "Private by design. Your records belong to your account."
 msgstr "Private by design. Your records belong to your account."
 
@@ -612,7 +612,7 @@ msgstr "Add remark"
 msgid "This removes the line item from this service visit."
 msgstr "This removes the line item from this service visit."
 
-#: components/tracker-dashboard.tsx:890
+#: components/tracker-dashboard.tsx:893
 msgid "Lifetime spend"
 msgstr "Lifetime spend"
 
@@ -620,7 +620,7 @@ msgstr "Lifetime spend"
 msgid "YOUR VEHICLES"
 msgstr "YOUR VEHICLES"
 
-#: components/tracker-dashboard.tsx:880
+#: components/tracker-dashboard.tsx:883
 msgid "Visits tracked"
 msgstr "Visits tracked"
 
@@ -632,11 +632,11 @@ msgstr "Optional"
 msgid "Record not found or access denied"
 msgstr "Record not found or access denied"
 
-#: components/tracker-dashboard.tsx:781
+#: components/tracker-dashboard.tsx:784
 msgid "LATEST"
 msgstr "LATEST"
 
-#: components/tracker-dashboard.tsx:779
+#: components/tracker-dashboard.tsx:782
 msgid "Service visit"
 msgstr "Service visit"
 
@@ -648,7 +648,7 @@ msgstr "Unable to sign in right now. Please try again."
 msgid "No work or parts added yet"
 msgstr "No work or parts added yet"
 
-#: components/tracker-dashboard.tsx:930
+#: components/tracker-dashboard.tsx:933
 msgid "Keep service dates and mileage up to date to spot patterns in your vehicle care."
 msgstr "Keep service dates and mileage up to date to spot patterns in your vehicle care."
 
@@ -720,7 +720,7 @@ msgstr "{count, plural, one {# month ago} other {# months ago}}"
 msgid "Build a service history that helps you stay one step ahead."
 msgstr "Build a service history that helps you stay one step ahead."
 
-#: components/tracker-dashboard.tsx:983
+#: components/tracker-dashboard.tsx:986
 msgid "Remove vehicle?"
 msgstr "Remove vehicle?"
 
@@ -873,11 +873,11 @@ msgstr "Add your first vehicle to start tracking its care."
 msgid "OWNER"
 msgstr "OWNER"
 
-#: components/tracker-dashboard.tsx:854
+#: components/tracker-dashboard.tsx:857
 msgid "Your maintenance entries will appear here."
 msgstr "Your maintenance entries will appear here."
 
-#: components/tracker-dashboard.tsx:849
+#: components/tracker-dashboard.tsx:852
 msgid "No matching service items"
 msgstr "No matching service items"
 
@@ -910,7 +910,7 @@ msgstr "Log a service"
 msgid "Records per fetch"
 msgstr "Records per fetch"
 
-#: components/tracker-dashboard.tsx:957
+#: components/tracker-dashboard.tsx:960
 msgid "Vehicle added."
 msgstr "Vehicle added."
 
@@ -925,7 +925,7 @@ msgstr "New to Motive?"
 msgid "Remark"
 msgstr "Remark"
 
-#: components/tracker-dashboard.tsx:957
+#: components/tracker-dashboard.tsx:960
 msgid "Vehicle details updated."
 msgstr "Vehicle details updated."
 
@@ -933,7 +933,7 @@ msgstr "Vehicle details updated."
 msgid "Cancel line item edit"
 msgstr "Cancel line item edit"
 
-#: components/tracker-dashboard.tsx:927
+#: components/tracker-dashboard.tsx:930
 msgid "Longer journeys."
 msgstr "Longer journeys."
 
@@ -955,15 +955,15 @@ msgstr "Save vehicle"
 msgid "Save changes"
 msgstr "Save changes"
 
-#: components/tracker-dashboard.tsx:976
+#: components/tracker-dashboard.tsx:979
 msgid "Service visit saved."
 msgstr "Service visit saved."
 
-#: components/tracker-dashboard.tsx:828
+#: components/tracker-dashboard.tsx:831
 msgid "VISIT TOTAL"
 msgstr "VISIT TOTAL"
 
-#: components/tracker-dashboard.tsx:796
+#: components/tracker-dashboard.tsx:799
 msgid "Delete service record"
 msgstr "Delete service record"
 
@@ -976,7 +976,7 @@ msgstr "ahead"
 msgid "Loading service history..."
 msgstr "Loading service history..."
 
-#: components/tracker-dashboard.tsx:987
+#: components/tracker-dashboard.tsx:990
 msgid "Remove {vehicleName} and all its service history?"
 msgstr "Remove {vehicleName} and all its service history?"
 

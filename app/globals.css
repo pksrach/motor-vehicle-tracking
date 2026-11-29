@@ -591,11 +591,27 @@ body {
   color: #e8e8e5;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.vehicle-card:not(.selected):hover {
+  border-color: #46505e;
+  background: #222a34;
 }
 .vehicle-card.selected {
   border-color: #b7823d;
   background: #211f1b;
   box-shadow: inset 0 0 0 1px #f0ad4e1f;
+}
+.vehicle-card.selected:hover {
+  border-color: #d49b4c;
+  background: #29251f;
+}
+.vehicle-card:focus-visible {
+  outline: 2px solid #f0ad4e;
+  outline-offset: 2px;
 }
 .vehicle-icon {
   width: 34px;
@@ -882,6 +898,7 @@ body {
 }
 .timeline-node-latest {
   border-color: #e9ad55;
+  animation: timeline-node-pulse 1.8s 400ms ease-out 2;
   box-shadow: 0 0 0 4px #f0ad4e14;
 }
 .node-core {
@@ -907,6 +924,34 @@ body {
 }
 .record-card-latest {
   border-color: #4a3b28;
+}
+.timeline-row-latest {
+  animation: timeline-row-enter 420ms ease-out both;
+}
+@keyframes timeline-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes timeline-node-pulse {
+  50% {
+    box-shadow: 0 0 0 7px #f0ad4e24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-row-latest,
+  .timeline-node-latest {
+    animation: none;
+  }
+  .record-card,
+  .vehicle-card {
+    transition: none;
+  }
 }
 .record-head {
   min-height: 49px;
