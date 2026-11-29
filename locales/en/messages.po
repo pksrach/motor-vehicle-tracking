@@ -94,7 +94,7 @@ msgid "Service visit deleted."
 msgstr "Service visit deleted."
 
 #: components/tracker/dashboard-header.tsx:24
-#: components/tracker/dashboard-sidebar.tsx:92
+#: components/tracker/dashboard-sidebar.tsx:96
 #: components/tracker/remark-management.tsx:149
 msgid "Remarks"
 msgstr "Remarks"
@@ -108,7 +108,7 @@ msgstr "Adding..."
 msgid "Sign in"
 msgstr "Sign in"
 
-#: components/tracker/dashboard-sidebar.tsx:99
+#: components/tracker/dashboard-sidebar.tsx:103
 msgid "Your records are private"
 msgstr "Your records are private"
 
@@ -118,7 +118,7 @@ msgid "Your vehicle records stay private to your account."
 msgstr "Your vehicle records stay private to your account."
 
 #: components/tracker/dashboard-header.tsx:25
-#: components/tracker/dashboard-sidebar.tsx:71
+#: components/tracker/dashboard-sidebar.tsx:75
 msgid "Overview"
 msgstr "Overview"
 
@@ -221,6 +221,10 @@ msgstr "Price"
 msgid "Could not load service history. Please try again."
 msgstr "Could not load service history. Please try again."
 
+#: components/tracker/dashboard-sidebar.tsx:124
+msgid "Are you sure you want to sign out?"
+msgstr "Are you sure you want to sign out?"
+
 #: app/login/page.tsx:86
 #: app/register/page.tsx:110
 msgid "Email address"
@@ -281,7 +285,7 @@ msgstr "{count, plural, one {# recorded visit} other {# recorded visits}}"
 
 #: components/tracker-dashboard.tsx:411
 #: components/tracker/dashboard-header.tsx:40
-#: components/tracker/dashboard-sidebar.tsx:61
+#: components/tracker/dashboard-sidebar.tsx:65
 msgid "Close navigation menu"
 msgstr "Close navigation menu"
 
@@ -464,11 +468,15 @@ msgstr "Edit vehicle details"
 msgid "Find a part or service"
 msgstr "Find a part or service"
 
+#: components/tracker/dashboard-sidebar.tsx:125
+msgid "Sign out"
+msgstr "Sign out"
+
 #: components/tracker/overview-summary.tsx:54
 msgid "Cambodian riel"
 msgstr "Cambodian riel"
 
-#: components/tracker/dashboard-sidebar.tsx:108
+#: components/tracker/dashboard-sidebar.tsx:116
 msgid "Personal workspace"
 msgstr "Personal workspace"
 
@@ -664,7 +672,7 @@ msgstr "Keep service dates and mileage up to date to spot patterns in your vehic
 msgid "MADE FOR EVERY MILE"
 msgstr "MADE FOR EVERY MILE"
 
-#: components/tracker/dashboard-sidebar.tsx:66
+#: components/tracker/dashboard-sidebar.tsx:70
 msgid "WORKSPACE"
 msgstr "WORKSPACE"
 
@@ -697,6 +705,10 @@ msgstr "Date"
 #: components/tracker-dashboard.tsx:276
 msgid "afternoon"
 msgstr "afternoon"
+
+#: components/tracker/dashboard-sidebar.tsx:123
+msgid "Sign out?"
+msgstr "Sign out?"
 
 #: components/tracker/remark-management.tsx:148
 msgid "REUSABLE SERVICE NAMES"
@@ -748,7 +760,7 @@ msgstr "Could not create your account."
 msgid "Search or select a remark"
 msgstr "Search or select a remark"
 
-#: components/tracker/dashboard-sidebar.tsx:101
+#: components/tracker/dashboard-sidebar.tsx:105
 msgid "and secured to your account."
 msgstr "and secured to your account."
 
@@ -857,7 +869,7 @@ msgid "A calmer way to care for every vehicle you own."
 msgstr "A calmer way to care for every vehicle you own."
 
 #: components/tracker/dashboard-header.tsx:20
-#: components/tracker/dashboard-sidebar.tsx:78
+#: components/tracker/dashboard-sidebar.tsx:82
 msgid "My garage"
 msgstr "My garage"
 
@@ -877,7 +889,7 @@ msgstr "Add your first vehicle to start tracking its care."
 msgid "OWNER"
 msgstr "OWNER"
 
-#: components/tracker/dashboard-sidebar.tsx:47
+#: components/tracker/dashboard-sidebar.tsx:51
 msgid "Workspace navigation"
 msgstr "Workspace navigation"
 
@@ -898,7 +910,7 @@ msgid "No plate number"
 msgstr "No plate number"
 
 #: components/tracker/dashboard-header.tsx:22
-#: components/tracker/dashboard-sidebar.tsx:85
+#: components/tracker/dashboard-sidebar.tsx:89
 #: components/tracker/service-history-section.tsx:160
 msgid "Service history"
 msgstr "Service history"

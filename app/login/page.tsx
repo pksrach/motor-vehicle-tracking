@@ -65,11 +65,11 @@ export default function LoginPage() {
         </div>
         <span className="auth-art-foot">{t`PRIVATE VEHICLE CARE · BUILT AROUND YOU`}</span>
       </div>
+      <div className="auth-page-tools">
+        <LanguageSwitcher />
+      </div>
       <section className="auth-form-side">
         <form className="auth-form" onSubmit={submit}>
-          <div className="auth-form-tools">
-            <LanguageSwitcher />
-          </div>
           <div className="eyebrow">
             <Trans>WELCOME BACK</Trans>
           </div>

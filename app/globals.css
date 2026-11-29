@@ -1530,11 +1530,18 @@ body {
   background: #87909c;
 }
 .auth-page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: #11151c;
   color: #eee;
+}
+.auth-page-tools {
+  position: absolute;
+  z-index: 2;
+  top: 33px;
+  right: 42px;
 }
 .auth-art {
   position: relative;
@@ -2066,11 +2073,16 @@ body {
   }
   .auth-page {
     grid-template-columns: 1fr;
+    align-content: start;
   }
   .auth-art {
     min-height: auto;
     height: 200px;
     padding: 20px 23px;
+  }
+  .auth-page-tools {
+    top: 20px;
+    right: 23px;
   }
   .auth-art .brand {
     font-size: 17px;
@@ -2090,7 +2102,7 @@ body {
     display: none;
   }
   .auth-form-side {
-    padding: 35px 23px;
+    padding: 20px 23px;
     align-items: start;
   }
   .auth-form {
