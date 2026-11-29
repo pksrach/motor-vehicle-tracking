@@ -577,7 +577,11 @@ export function TrackerDashboard({
                 {historyLoadError ? t`Could not load service history. Please try again.` : notice}
               </div>
             )}
-            <section className="stat-grid" aria-label={t`Maintenance summary`}>
+            <section
+              key={selectedVehicleId ?? 'no-vehicle'}
+              className="stat-grid vehicle-data-enter"
+              aria-label={t`Maintenance summary`}
+            >
               <DashboardStat
                 icon={<Wrench size={17} />}
                 label={t`SERVICE VISITS`}
@@ -735,14 +739,18 @@ export function TrackerDashboard({
                       <span>{t`Add a vehicle, then log each service visit and its parts.`}</span>
                     </div>
                   ) : historyLoading ? (
-                    <div className="empty-history" aria-live="polite">
+                    <div
+                      key={selectedVehicleId}
+                      className="empty-history history-state-enter"
+                      aria-live="polite"
+                    >
                       <div className="empty-icon">
                         <Wrench size={22} />
                       </div>
                       <strong>{t`Loading service history...`}</strong>
                     </div>
                   ) : filtered.length ? (
-                    <div className="timeline">
+                    <div key={selectedVehicleId} className="timeline history-state-enter">
                       {filtered.map((record, index) => {
                         const sum = maintenanceTotals(record.items)
                         return (
@@ -844,7 +852,7 @@ export function TrackerDashboard({
                       {historyLoadMoreControl}
                     </div>
                   ) : (
-                    <div className="empty-history">
+                    <div key={selectedVehicleId} className="empty-history history-state-enter">
                       <div className="empty-icon">
                         <Search size={21} />
                       </div>
@@ -867,7 +875,10 @@ export function TrackerDashboard({
                 </div>
               </div>
               <aside className="insight-column">
-                <div className="insight-card focus-card">
+                <div
+                  key={selectedVehicleId ?? 'no-vehicle'}
+                  className="insight-card focus-card vehicle-data-enter"
+                >
                   <div className="insight-top">
                     <span className="insight-icon">
                       <Gauge size={17} />

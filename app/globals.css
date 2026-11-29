@@ -928,6 +928,20 @@ body {
 .timeline-row-latest {
   animation: timeline-row-enter 420ms ease-out both;
 }
+.vehicle-data-enter,
+.history-state-enter {
+  animation: vehicle-data-enter 300ms ease-out both;
+}
+@keyframes vehicle-data-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @keyframes timeline-row-enter {
   from {
     opacity: 0;
@@ -945,7 +959,9 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .timeline-row-latest,
-  .timeline-node-latest {
+  .timeline-node-latest,
+  .vehicle-data-enter,
+  .history-state-enter {
     animation: none;
   }
   .record-card,
