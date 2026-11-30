@@ -1792,6 +1792,12 @@ body {
   padding: 11px 9px;
   border-bottom: 1px solid #e6e6e6;
 }
+.report-table .report-entry td {
+  padding: 7px 9px;
+}
+.report-table .report-entry-same-date td:not([rowspan]) {
+  border-bottom: 0;
+}
 .report-table th:nth-child(1),
 .report-table td:nth-child(1) {
   width: 45px;
@@ -1804,7 +1810,14 @@ body {
   background: #f3f3f0;
   font-weight: 700;
 }
-.report-total td:first-child {
+.report-table .report-subtotal td {
+  background: #eaf1f8;
+  font-weight: 600;
+  padding: 6px 9px;
+  font-size: 9px;
+}
+.report-total td:first-child,
+.report-subtotal td:first-child {
   text-align: right;
   letter-spacing: 0.7px;
 }

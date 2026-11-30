@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { useLingui } from '@lingui/react/macro'
@@ -34,8 +34,29 @@ export function PrintReport({
 }) {
   const { t } = useLingui()
   const [locale, setLocale] = useState(initialLocale)
-  const dateRowSpans = new Map<string, number>()
-  for (const item of entries) dateRowSpans.set(item.date, (dateRowSpans.get(item.date) ?? 0) + 1)
+  const dateGroups: Array<{
+    date: string
+    entries: ReportEntry[]
+    firstRowNumber: number
+    totals: { usd: number; khr: number }
+  }> = []
+  let nextRowNumber = 0
+  for (const item of entries) {
+    let group = dateGroups[dateGroups.length - 1]
+    if (!group || group.date !== item.date) {
+      group = {
+        date: item.date,
+        entries: [],
+        firstRowNumber: nextRowNumber,
+        totals: { usd: 0, khr: 0 },
+      }
+      dateGroups.push(group)
+    }
+    group.entries.push(item)
+    group.totals.usd += Number(item.priceUsd)
+    group.totals.khr += Number(item.priceKhr)
+    nextRowNumber += 1
+  }
 
   return (
     <main className="print-page">
@@ -81,20 +102,36 @@ export function PrintReport({
             </tr>
           </thead>
           <tbody>
-            {entries.map((item, index) => {
-              const firstForDate = index === 0 || entries[index - 1].date !== item.date
+            {dateGroups.map((group) => {
               return (
-                <tr key={`${item.recordId}-${index}`}>
-                  <td>{String(index + 1).padStart(2, '0')}</td>
-                  {firstForDate && (
-                    <td style={{ verticalAlign: 'top' }} rowSpan={dateRowSpans.get(item.date) ?? 1}>
-                      {item.date}
-                    </td>
-                  )}
-                  <td>{item.remark}</td>
-                  <td>{usd(Number(item.priceUsd), locale)}</td>
-                  <td>{khr(Number(item.priceKhr), locale)}</td>
-                </tr>
+                <Fragment key={group.date}>
+                  {group.entries.map((item, index) => {
+                    const rowNumber = group.firstRowNumber + index
+                    return (
+                      <tr
+                        key={`${item.recordId}-${rowNumber}`}
+                        className={`report-entry${
+                          index < group.entries.length - 1 ? ' report-entry-same-date' : ''
+                        }`}
+                      >
+                        <td>{String(rowNumber + 1).padStart(2, '0')}</td>
+                        {index === 0 && (
+                          <td style={{ verticalAlign: 'top' }} rowSpan={group.entries.length}>
+                            {group.date}
+                          </td>
+                        )}
+                        <td>{item.remark}</td>
+                        <td>{Number(item.priceUsd) > 0 && usd(Number(item.priceUsd), locale)}</td>
+                        <td>{Number(item.priceKhr) > 0 && khr(Number(item.priceKhr), locale)}</td>
+                      </tr>
+                    )
+                  })}
+                  <tr className="report-subtotal">
+                    <td colSpan={3}>{t`VISIT SUBTOTAL`}</td>
+                    <td>{group.totals.usd > 0 && usd(group.totals.usd, locale)}</td>
+                    <td>{group.totals.khr > 0 && khr(group.totals.khr, locale)}</td>
+                  </tr>
+                </Fragment>
               )
             })}
             {!entries.length && (
@@ -106,8 +143,8 @@ export function PrintReport({
             )}
             <tr className="report-total">
               <td colSpan={3}>{t`GRAND TOTAL`}</td>
-              <td>{usd(totals.usd, locale)}</td>
-              <td>{khr(totals.khr, locale)}</td>
+              <td>{totals.usd > 0 && usd(totals.usd, locale)}</td>
+              <td>{totals.khr > 0 && khr(totals.khr, locale)}</td>
             </tr>
           </tbody>
         </table>
