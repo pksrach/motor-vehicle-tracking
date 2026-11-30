@@ -1540,6 +1540,13 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.form-row > * {
+  min-width: 0;
+}
+.form-row input:not([type='checkbox']):not([type='radio']) {
+  min-width: 0;
+  max-width: 100%;
+}
 .modal-actions {
   display: flex;
   justify-content: flex-end;
