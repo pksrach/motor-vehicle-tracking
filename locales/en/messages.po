@@ -56,8 +56,8 @@ msgstr "Create account"
 msgid "Remembered."
 msgstr "Remembered."
 
-#: components/tracker/remark-management.tsx:65
-#: components/tracker/remark-management.tsx:202
+#: components/tracker/remark-management.tsx:133
+#: components/tracker/remark-management.tsx:272
 msgid "Remark name"
 msgstr "Remark name"
 
@@ -85,7 +85,7 @@ msgstr "Create an account"
 msgid "Garage"
 msgstr "Garage"
 
-#: components/tracker/remark-management.tsx:135
+#: components/tracker/remark-management.tsx:204
 msgid "Remark updated."
 msgstr "Remark updated."
 
@@ -107,11 +107,11 @@ msgstr "Service visit deleted."
 
 #: components/tracker/dashboard-header.tsx:24
 #: components/tracker/dashboard-sidebar.tsx:96
-#: components/tracker/remark-management.tsx:194
+#: components/tracker/remark-management.tsx:264
 msgid "Remarks"
 msgstr "Remarks"
 
-#: components/tracker/remark-management.tsx:218
+#: components/tracker/remark-management.tsx:288
 msgid "Adding..."
 msgstr "Adding..."
 
@@ -192,8 +192,8 @@ msgstr "e.g. 5,000"
 msgid "LAST ODOMETER"
 msgstr "LAST ODOMETER"
 
-#: components/tracker/remark-management.tsx:101
-#: components/tracker/remark-management.tsx:429
+#: components/tracker/remark-management.tsx:170
+#: components/tracker/remark-management.tsx:515
 msgid "Could not load remarks. Please try again."
 msgstr "Could not load remarks. Please try again."
 
@@ -201,7 +201,7 @@ msgstr "Could not load remarks. Please try again."
 msgid "Service date"
 msgstr "Service date"
 
-#: components/tracker/remark-management.tsx:198
+#: components/tracker/remark-management.tsx:268
 msgid "Create unique remarks here to use them when logging service work. Deleting a remark keeps its saved text in existing maintenance records."
 msgstr "Create unique remarks here to use them when logging service work. Deleting a remark keeps its saved text in existing maintenance records."
 
@@ -277,7 +277,7 @@ msgstr "Every mile."
 msgid "Delete service visit?"
 msgstr "Delete service visit?"
 
-#: components/tracker/remark-management.tsx:175
+#: components/tracker/remark-management.tsx:245
 msgid "Remark deleted."
 msgstr "Remark deleted."
 
@@ -332,7 +332,7 @@ msgstr "Edit service visit"
 #: components/standard-table.tsx:690
 #: components/standard-table.tsx:837
 msgid "common.action"
-msgstr "common.action"
+msgstr "Action"
 
 #. js-lingui-explicit-id
 #: components/standard-table.tsx:627
@@ -450,7 +450,7 @@ msgstr "{count, plural, one {visit} other {visits}}"
 #: components/tracker/maintenance-dialogs.tsx:369
 #: components/tracker/maintenance-dialogs.tsx:593
 #: components/tracker/overview-summary.tsx:151
-#: components/tracker/remark-management.tsx:234
+#: components/tracker/remark-management.tsx:304
 #: components/ui/confirm-dialog.tsx:53
 msgid "Cancel"
 msgstr "Cancel"
@@ -559,7 +559,7 @@ msgstr "EXPORTED"
 msgid "YOUR GARAGE STARTS HERE"
 msgstr "YOUR GARAGE STARTS HERE"
 
-#: components/tracker/remark-management.tsx:137
+#: components/tracker/remark-management.tsx:206
 msgid "Remark added."
 msgstr "Remark added."
 
@@ -591,13 +591,15 @@ msgstr "morning"
 msgid "CURRENT VEHICLE"
 msgstr "CURRENT VEHICLE"
 
-#: components/tracker/remark-management.tsx:252
-#: components/tracker/remark-management.tsx:540
-#: components/tracker/remark-management.tsx:541
+#: components/tracker/remark-management.tsx:328
+#: components/tracker/remark-management.tsx:337
+#: components/tracker/remark-management.tsx:338
+#: components/tracker/remark-management.tsx:626
+#: components/tracker/remark-management.tsx:627
 msgid "Search remarks"
 msgstr "Search remarks"
 
-#: components/tracker/remark-management.tsx:575
+#: components/tracker/remark-management.tsx:661
 msgid "Searching remarks..."
 msgstr "Searching remarks..."
 
@@ -617,7 +619,7 @@ msgstr "Maintenance report"
 msgid "Remove line item?"
 msgstr "Remove line item?"
 
-#: components/tracker/remark-management.tsx:280
+#: components/tracker/remark-management.tsx:365
 msgid "No remarks yet. Add one above."
 msgstr "No remarks yet. Add one above."
 
@@ -683,8 +685,8 @@ msgstr "Delete this service visit and its line items?"
 msgid "Private by design. Your records belong to your account."
 msgstr "Private by design. Your records belong to your account."
 
-#: components/tracker/remark-management.tsx:221
-#: components/tracker/remark-management.tsx:621
+#: components/tracker/remark-management.tsx:291
+#: components/tracker/remark-management.tsx:707
 msgid "Add remark"
 msgstr "Add remark"
 
@@ -712,7 +714,7 @@ msgstr "Record not found or access denied"
 msgid "LATEST"
 msgstr "LATEST"
 
-#: components/tracker/remark-management.tsx:520
+#: components/tracker/remark-management.tsx:606
 msgid "Clear remark"
 msgstr "Clear remark"
 
@@ -774,11 +776,11 @@ msgstr "afternoon"
 msgid "Sign out?"
 msgstr "Sign out?"
 
-#: components/tracker/remark-management.tsx:193
+#: components/tracker/remark-management.tsx:263
 msgid "REUSABLE SERVICE NAMES"
 msgstr "REUSABLE SERVICE NAMES"
 
-#: components/tracker/remark-management.tsx:209
+#: components/tracker/remark-management.tsx:279
 msgid "e.g. Change engine oil"
 msgstr "e.g. Change engine oil"
 
@@ -840,8 +842,8 @@ msgstr "and secured to your account."
 msgid "An account with this email already exists."
 msgstr "An account with this email already exists."
 
-#: components/tracker/remark-management.tsx:149
-#: components/tracker/remark-management.tsx:182
+#: components/tracker/remark-management.tsx:219
+#: components/tracker/remark-management.tsx:252
 msgid "Could not save remark. Please try again."
 msgstr "Could not save remark. Please try again."
 
@@ -849,7 +851,7 @@ msgstr "Could not save remark. Please try again."
 msgid "TOTAL SPENT"
 msgstr "TOTAL SPENT"
 
-#: components/tracker/remark-management.tsx:265
+#: components/tracker/remark-management.tsx:349
 msgid "Loading remarks..."
 msgstr "Loading remarks..."
 
@@ -865,7 +867,7 @@ msgstr "No tracked reading date yet"
 msgid "Workspace"
 msgstr "Workspace"
 
-#: components/tracker/remark-management.tsx:608
+#: components/tracker/remark-management.tsx:694
 msgid "No remarks yet. Type a name to create one."
 msgstr "No remarks yet. Type a name to create one."
 
@@ -893,12 +895,12 @@ msgstr "Your name"
 msgid "Work & parts"
 msgstr "Work & parts"
 
-#: components/tracker/remark-management.tsx:280
-#: components/tracker/remark-management.tsx:607
+#: components/tracker/remark-management.tsx:365
+#: components/tracker/remark-management.tsx:693
 msgid "No matching remarks."
 msgstr "No matching remarks."
 
-#: components/tracker/remark-management.tsx:253
+#: components/tracker/remark-management.tsx:329
 msgid "Filter remarks by name"
 msgstr "Filter remarks by name"
 
@@ -930,7 +932,7 @@ msgid "That email and password combination wasn’t recognized."
 msgstr "That email and password combination wasn’t recognized."
 
 #: components/tracker-dashboard.tsx:96
-#: components/tracker/remark-management.tsx:180
+#: components/tracker/remark-management.tsx:250
 msgid "Remark not found or access denied"
 msgstr "Remark not found or access denied"
 
@@ -950,7 +952,7 @@ msgid "{0, plural, one {# month} other {# months}} {1, plural, one {# day} other
 msgstr "{0, plural, one {# month} other {# months}} {1, plural, one {# day} other {# days}}"
 
 #: components/tracker-dashboard.tsx:95
-#: components/tracker/remark-management.tsx:147
+#: components/tracker/remark-management.tsx:217
 msgid "A remark with this name already exists."
 msgstr "A remark with this name already exists."
 
@@ -1003,7 +1005,7 @@ msgstr "OWNER"
 msgid "Workspace navigation"
 msgstr "Workspace navigation"
 
-#: components/tracker/remark-management.tsx:556
+#: components/tracker/remark-management.tsx:642
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -1088,7 +1090,7 @@ msgstr "Add a vehicle"
 msgid "Track odometer"
 msgstr "Track odometer"
 
-#: components/tracker/remark-management.tsx:217
+#: components/tracker/remark-management.tsx:287
 msgid "Saving..."
 msgstr "Saving..."
 
@@ -1099,7 +1101,7 @@ msgstr "Save vehicle"
 #: components/tracker/maintenance-dialogs.tsx:95
 #: components/tracker/maintenance-dialogs.tsx:599
 #: components/tracker/overview-summary.tsx:146
-#: components/tracker/remark-management.tsx:220
+#: components/tracker/remark-management.tsx:290
 msgid "Save changes"
 msgstr "Save changes"
 

@@ -541,7 +541,7 @@ export function TrackerDashboard({
           onToggleMobileMenu={() => setIsMobileMenuOpen((open) => !open)}
         />
         {activeSection === 'remarks' ? (
-          <RemarkManagement onHistoryChanged={clearHistoryCache} />
+          <RemarkManagement userId={userId} onHistoryChanged={clearHistoryCache} />
         ) : (
           <>
             <section className="welcome">

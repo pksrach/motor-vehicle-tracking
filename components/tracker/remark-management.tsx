@@ -18,6 +18,8 @@ type RemarkSearchCacheEntry = { results: RemarkOption[]; expiresAt: number }
 const remarkSearchCacheTtl = 30_000
 const remarkSearchCacheLimit = 50
 const remarkSearchCache = new Map<string, Map<string, RemarkSearchCacheEntry>>()
+const remarkCatalogCache = new Map<string, Map<string, RemarkSearchCacheEntry>>()
+const remarkCatalogRequests = new Map<string, Map<string, Promise<RemarkOption[]>>>()
 
 function getCachedRemarkSearch(cacheScope: string, query: string) {
   const scopedCache = remarkSearchCache.get(cacheScope)
@@ -51,12 +53,78 @@ function cacheRemarkSearch(cacheScope: string, query: string, results: RemarkOpt
   }
 }
 
-export function clearRemarkSearchCache(cacheScope?: string) {
-  if (cacheScope === undefined) remarkSearchCache.clear()
-  else remarkSearchCache.delete(cacheScope)
+function getCachedRemarkCatalog(cacheScope: string, query: string) {
+  const scopedCache = remarkCatalogCache.get(cacheScope)
+  const normalizedQuery = query.trim().toLowerCase()
+  const entry = scopedCache?.get(normalizedQuery)
+  if (!entry) return undefined
+  if (entry.expiresAt <= Date.now()) {
+    scopedCache?.delete(normalizedQuery)
+    return undefined
+  }
+  scopedCache?.delete(normalizedQuery)
+  scopedCache?.set(normalizedQuery, entry)
+  return entry.results
 }
 
-export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () => void }) {
+function loadRemarkCatalog(cacheScope: string, query: string) {
+  const normalizedQuery = query.trim().toLowerCase()
+  const cachedResults = getCachedRemarkCatalog(cacheScope, normalizedQuery)
+  if (cachedResults !== undefined) return Promise.resolve(cachedResults)
+
+  let scopedRequests = remarkCatalogRequests.get(cacheScope)
+  if (!scopedRequests) {
+    scopedRequests = new Map()
+    remarkCatalogRequests.set(cacheScope, scopedRequests)
+  }
+  const pendingRequest = scopedRequests.get(normalizedQuery)
+  if (pendingRequest) return pendingRequest
+
+  const request = listMaintenanceRemarks(query.trim())
+    .then((results) => {
+      if (remarkCatalogRequests.get(cacheScope) === scopedRequests) {
+        let scopedCache = remarkCatalogCache.get(cacheScope)
+        if (!scopedCache) {
+          scopedCache = new Map()
+          remarkCatalogCache.set(cacheScope, scopedCache)
+        }
+        scopedCache.set(normalizedQuery, {
+          results,
+          expiresAt: Date.now() + remarkSearchCacheTtl,
+        })
+        if (scopedCache.size > remarkSearchCacheLimit) {
+          const oldestQuery = scopedCache.keys().next().value
+          if (oldestQuery !== undefined) scopedCache.delete(oldestQuery)
+        }
+      }
+      return results
+    })
+    .finally(() => {
+      scopedRequests.delete(normalizedQuery)
+    })
+  scopedRequests.set(normalizedQuery, request)
+  return request
+}
+
+export function clearRemarkSearchCache(cacheScope?: string) {
+  if (cacheScope === undefined) {
+    remarkSearchCache.clear()
+    remarkCatalogCache.clear()
+    remarkCatalogRequests.clear()
+  } else {
+    remarkSearchCache.delete(cacheScope)
+    remarkCatalogCache.delete(cacheScope)
+    remarkCatalogRequests.delete(cacheScope)
+  }
+}
+
+export function RemarkManagement({
+  userId,
+  onHistoryChanged,
+}: {
+  userId: string
+  onHistoryChanged: () => void
+}) {
   const { t } = useLingui()
   const remarkColumns = useMemo<ColumnDefinition<RemarkOption>[]>(
     () => [
@@ -69,6 +137,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
     [t],
   )
   const [query, setQuery] = useState('')
+  const [appliedQuery, setAppliedQuery] = useState('')
   const [listRefresh, setListRefresh] = useState(0)
   const [name, setName] = useState('')
   const remarkNameInputRef = useRef<HTMLInputElement>(null)
@@ -91,7 +160,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
     const timer = window.setTimeout(() => {
       setLoading(true)
       setLoadError('')
-      listMaintenanceRemarks(query)
+      loadRemarkCatalog(userId, appliedQuery)
         .then((results) => {
           if (!cancelled) setRemarks(results)
         })
@@ -110,7 +179,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [listRefresh, query, t])
+  }, [appliedQuery, listRefresh, t, userId])
 
   async function addRemark(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -139,6 +208,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
       setName('')
       setEditingRemark(null)
       setQuery('')
+      setAppliedQuery('')
       setListRefresh((current) => current + 1)
     } catch (error) {
       setSaveError(
@@ -246,8 +316,14 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
           {notice}
         </p>
       )}
-      <label className="search-field remark-search">
-        <Search size={15} />
+      <form
+        className="search-field remark-search"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setAppliedQuery(query.trim())
+          setListRefresh((current) => current + 1)
+        }}
+      >
         <input
           aria-label={t`Search remarks`}
           placeholder={t`Filter remarks by name`}
@@ -255,7 +331,15 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-      </label>
+        <button
+          type="submit"
+          className="remark-search-submit"
+          aria-label={t`Search remarks`}
+          title={t`Search remarks`}
+        >
+          <Search size={15} />
+        </button>
+      </form>
       {loadError ? (
         <p className="remark-feedback error" role="alert">
           {loadError}
@@ -277,7 +361,9 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
           showActions
           onEdit={editRemark}
           onDelete={(remark) => void removeRemark(remark)}
-          emptyStateMessage={query ? t`No matching remarks.` : t`No remarks yet. Add one above.`}
+          emptyStateMessage={
+            appliedQuery ? t`No matching remarks.` : t`No remarks yet. Add one above.`
+          }
         />
       )}
     </section>

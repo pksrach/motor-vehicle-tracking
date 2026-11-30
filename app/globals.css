@@ -1190,6 +1190,29 @@ body {
 .search-field input::placeholder {
   color: #77808d;
 }
+.remark-search {
+  height: 37px;
+}
+.remark-search input {
+  min-width: 0;
+  flex: 1;
+}
+.remark-search-submit {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #55442c;
+  border-radius: 6px;
+  background: #2b261f;
+  color: #e5ae5c;
+  cursor: pointer;
+}
+.remark-search-submit:hover {
+  border-color: #dba14d;
+  background: #3a3023;
+}
 .export-button {
   height: 32px;
   padding: 0 10px;

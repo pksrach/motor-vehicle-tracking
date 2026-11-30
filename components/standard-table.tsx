@@ -687,7 +687,7 @@ export function StandardTable<T extends object>({
                         {(showActions || customActions.length > 0) && (
                           <div className="rounded-md border border-border bg-popover p-1">
                             <div className="mb-1 text-xs font-medium max-lg:text-[10px]">
-                              <Trans id="common.action" />
+                              <Trans id="common.action" message="Action" />
                             </div>
                             {(() => {
                               const currentPin = columnPinning['__actions'] ?? 'none'
