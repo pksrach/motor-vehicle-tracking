@@ -332,23 +332,25 @@ export function ServiceDialog({
               <label className="form-label-heading" htmlFor="service-odometer">
                 {t`Odometer`} <span>{t`KM`}</span>
               </label>
-              <input
-                id="service-odometer"
-                type="number"
-                min="0"
-                required={trackOdometer}
-                placeholder={t`Optional`}
-                value={odometerKm}
-                onChange={(event) => setOdometer(event.target.value)}
-              />
-              <label className="odometer-track-control">
+              <div className="odometer-entry-row">
                 <input
-                  type="checkbox"
-                  checked={trackOdometer}
-                  onChange={(event) => setTrackOdometer(event.target.checked)}
+                  id="service-odometer"
+                  type="number"
+                  min="0"
+                  required={trackOdometer}
+                  placeholder={t`e.g. 12,345`}
+                  value={odometerKm}
+                  onChange={(event) => setOdometer(event.target.value)}
                 />
-                {t`Track odometer`}
-              </label>
+                <label className="odometer-track-control">
+                  <input
+                    type="checkbox"
+                    checked={trackOdometer}
+                    onChange={(event) => setTrackOdometer(event.target.checked)}
+                  />
+                  {t`Track odometer`}
+                </label>
+              </div>
             </div>
           </div>
           <div className="line-items-title">

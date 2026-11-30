@@ -20,7 +20,7 @@ msgstr "Good {greeting}, {name}"
 msgid "{count}d ago"
 msgstr "{count}d ago"
 
-#: components/tracker/maintenance-dialogs.tsx:495
+#: components/tracker/maintenance-dialogs.tsx:497
 msgid "Save line item"
 msgstr "Save line item"
 
@@ -39,6 +39,10 @@ msgstr "All systems ready"
 #: components/tracker/maintenance-dialogs.tsx:81
 msgid "Notes"
 msgstr "Notes"
+
+#: components/tracker/maintenance-dialogs.tsx:341
+msgid "e.g. 12,345"
+msgstr "e.g. 12,345"
 
 #: components/tracker-dashboard.tsx:514
 msgid "YOUR GARAGE, IN GOOD ORDER"
@@ -147,7 +151,7 @@ msgstr "Edit service record"
 msgid "GET STARTED"
 msgstr "GET STARTED"
 
-#: components/tracker/maintenance-dialogs.tsx:543
+#: components/tracker/maintenance-dialogs.tsx:545
 msgid "Remove line item"
 msgstr "Remove line item"
 
@@ -163,7 +167,7 @@ msgstr "Stay ahead of every mile. Your vehicle care, all in one place."
 msgid "MONTHS"
 msgstr "MONTHS"
 
-#: components/tracker/maintenance-dialogs.tsx:438
+#: components/tracker/maintenance-dialogs.tsx:440
 msgid "Actions"
 msgstr "Actions"
 
@@ -233,10 +237,10 @@ msgstr "Your password"
 
 #: components/print-report.tsx:108
 #: components/print-report.tsx:109
-#: components/tracker/maintenance-dialogs.tsx:385
-#: components/tracker/maintenance-dialogs.tsx:400
-#: components/tracker/maintenance-dialogs.tsx:435
-#: components/tracker/maintenance-dialogs.tsx:436
+#: components/tracker/maintenance-dialogs.tsx:387
+#: components/tracker/maintenance-dialogs.tsx:402
+#: components/tracker/maintenance-dialogs.tsx:437
+#: components/tracker/maintenance-dialogs.tsx:438
 msgid "Price"
 msgstr "Price"
 
@@ -257,7 +261,7 @@ msgstr "Are you sure you want to sign out?"
 msgid "Email address"
 msgstr "Email address"
 
-#: components/tracker/maintenance-dialogs.tsx:479
+#: components/tracker/maintenance-dialogs.tsx:481
 msgid "Price KHR"
 msgstr "Price KHR"
 
@@ -413,7 +417,7 @@ msgstr "Show All Columns"
 msgid "Create your account"
 msgstr "Create your account"
 
-#: components/tracker/maintenance-dialogs.tsx:635
+#: components/tracker/maintenance-dialogs.tsx:637
 msgid "Close dialog"
 msgstr "Close dialog"
 
@@ -443,8 +447,8 @@ msgstr "{count, plural, one {visit} other {visits}}"
 
 #: components/tracker/maintenance-dialogs.tsx:92
 #: components/tracker/maintenance-dialogs.tsx:164
-#: components/tracker/maintenance-dialogs.tsx:365
-#: components/tracker/maintenance-dialogs.tsx:567
+#: components/tracker/maintenance-dialogs.tsx:367
+#: components/tracker/maintenance-dialogs.tsx:569
 #: components/tracker/overview-summary.tsx:151
 #: components/tracker/remark-management.tsx:189
 #: components/ui/confirm-dialog.tsx:53
@@ -535,7 +539,7 @@ msgid "Start your service history"
 msgstr "Start your service history"
 
 #: components/print-report.tsx:138
-#: components/tracker/maintenance-dialogs.tsx:560
+#: components/tracker/maintenance-dialogs.tsx:562
 msgid "VISIT SUBTOTAL"
 msgstr "VISIT SUBTOTAL"
 
@@ -607,7 +611,7 @@ msgstr "PLATE NUMBER"
 msgid "Maintenance report"
 msgstr "Maintenance report"
 
-#: components/tracker/maintenance-dialogs.tsx:580
+#: components/tracker/maintenance-dialogs.tsx:582
 msgid "Remove line item?"
 msgstr "Remove line item?"
 
@@ -682,7 +686,7 @@ msgstr "Private by design. Your records belong to your account."
 msgid "Add remark"
 msgstr "Add remark"
 
-#: components/tracker/maintenance-dialogs.tsx:581
+#: components/tracker/maintenance-dialogs.tsx:583
 msgid "This removes the line item from this service visit."
 msgstr "This removes the line item from this service visit."
 
@@ -697,10 +701,6 @@ msgstr "YOUR VEHICLES"
 #: components/tracker-dashboard.tsx:592
 msgid "Visits tracked"
 msgstr "Visits tracked"
-
-#: components/tracker/maintenance-dialogs.tsx:340
-msgid "Optional"
-msgstr "Optional"
 
 #: components/tracker-dashboard.tsx:94
 msgid "Record not found or access denied"
@@ -718,7 +718,7 @@ msgstr "Service visit"
 msgid "Unable to sign in right now. Please try again."
 msgstr "Unable to sign in right now. Please try again."
 
-#: components/tracker/maintenance-dialogs.tsx:446
+#: components/tracker/maintenance-dialogs.tsx:448
 msgid "No work or parts added yet"
 msgstr "No work or parts added yet"
 
@@ -785,8 +785,8 @@ msgstr "Keep the road"
 msgid "you@example.com"
 msgstr "you@example.com"
 
-#: components/tracker/maintenance-dialogs.tsx:368
-#: components/tracker/maintenance-dialogs.tsx:426
+#: components/tracker/maintenance-dialogs.tsx:370
+#: components/tracker/maintenance-dialogs.tsx:428
 msgid "Add item"
 msgstr "Add item"
 
@@ -822,7 +822,7 @@ msgstr "Could not create your account."
 msgid "Edit limits"
 msgstr "Edit limits"
 
-#: components/tracker/maintenance-dialogs.tsx:379
+#: components/tracker/maintenance-dialogs.tsx:381
 msgid "Search or select a remark"
 msgstr "Search or select a remark"
 
@@ -884,7 +884,7 @@ msgstr "{count, plural, one {# week ago} other {# weeks ago}}"
 msgid "Your name"
 msgstr "Your name"
 
-#: components/tracker/maintenance-dialogs.tsx:355
+#: components/tracker/maintenance-dialogs.tsx:357
 msgid "Work & parts"
 msgstr "Work & parts"
 
@@ -929,7 +929,7 @@ msgstr "That email and password combination wasn’t recognized."
 msgid "Remark not found or access denied"
 msgstr "Remark not found or access denied"
 
-#: components/tracker/maintenance-dialogs.tsx:465
+#: components/tracker/maintenance-dialogs.tsx:467
 msgid "Price USD"
 msgstr "Price USD"
 
@@ -957,7 +957,7 @@ msgstr "THE COMPLETE PICTURE"
 msgid "Since last tracked"
 msgstr "Since last tracked"
 
-#: components/tracker/maintenance-dialogs.tsx:527
+#: components/tracker/maintenance-dialogs.tsx:529
 msgid "Edit line item"
 msgstr "Edit line item"
 
@@ -1006,7 +1006,7 @@ msgstr "Your maintenance entries will appear here."
 msgid "No matching service items"
 msgstr "No matching service items"
 
-#: components/tracker/maintenance-dialogs.tsx:582
+#: components/tracker/maintenance-dialogs.tsx:584
 msgid "Remove item"
 msgstr "Remove item"
 
@@ -1051,10 +1051,10 @@ msgstr "LAST TRACK ODOMETER"
 msgid "New to Motive?"
 msgstr "New to Motive?"
 
-#: components/tracker/maintenance-dialogs.tsx:376
 #: components/tracker/maintenance-dialogs.tsx:378
-#: components/tracker/maintenance-dialogs.tsx:434
-#: components/tracker/maintenance-dialogs.tsx:456
+#: components/tracker/maintenance-dialogs.tsx:380
+#: components/tracker/maintenance-dialogs.tsx:436
+#: components/tracker/maintenance-dialogs.tsx:458
 msgid "Remark"
 msgstr "Remark"
 
@@ -1063,7 +1063,7 @@ msgstr "Remark"
 msgid "Vehicle details updated."
 msgstr "Vehicle details updated."
 
-#: components/tracker/maintenance-dialogs.tsx:509
+#: components/tracker/maintenance-dialogs.tsx:511
 msgid "Cancel line item edit"
 msgstr "Cancel line item edit"
 
@@ -1075,7 +1075,7 @@ msgstr "Longer journeys."
 msgid "Add a vehicle"
 msgstr "Add a vehicle"
 
-#: components/tracker/maintenance-dialogs.tsx:350
+#: components/tracker/maintenance-dialogs.tsx:351
 msgid "Track odometer"
 msgstr "Track odometer"
 
@@ -1088,7 +1088,7 @@ msgid "Save vehicle"
 msgstr "Save vehicle"
 
 #: components/tracker/maintenance-dialogs.tsx:95
-#: components/tracker/maintenance-dialogs.tsx:573
+#: components/tracker/maintenance-dialogs.tsx:575
 #: components/tracker/overview-summary.tsx:146
 #: components/tracker/remark-management.tsx:175
 msgid "Save changes"
@@ -1123,6 +1123,6 @@ msgstr "Loading service history..."
 msgid "Remove {vehicleName} and all its service history?"
 msgstr "Remove {vehicleName} and all its service history?"
 
-#: components/tracker/maintenance-dialogs.tsx:573
+#: components/tracker/maintenance-dialogs.tsx:575
 msgid "Save service"
 msgstr "Save service"

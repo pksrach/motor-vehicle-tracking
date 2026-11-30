@@ -1559,9 +1559,29 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 37px;
+  padding: 0 9px;
+  border: 1px solid #363e4b;
+  border-radius: 7px;
+  background: #121720;
   color: #969eaa;
   font-size: 9px;
   font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.odometer-entry-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+.odometer-entry-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.odometer-track-control:focus-within {
+  border-color: #dba14d;
+  box-shadow: 0 0 0 2px #dba14d22;
 }
 .odometer-track-control input {
   width: 14px;
