@@ -34,7 +34,7 @@ import {
 } from '@/components/tracker/maintenance-dialogs'
 import type { MaintenanceFormValues } from '@/components/tracker/maintenance-dialogs'
 import { OverviewSummary } from '@/components/tracker/overview-summary'
-import { RemarkManagement } from '@/components/tracker/remark-management'
+import { clearRemarkSearchCache, RemarkManagement } from '@/components/tracker/remark-management'
 import { ServiceHistorySection } from '@/components/tracker/service-history-section'
 import { useServiceHistoryLocalCache } from '@/lib/service-history-local-cache'
 import type {
@@ -400,6 +400,7 @@ export function TrackerDashboard({
     startTransition(async () => {
       try {
         const lastOdometerKm = await saveMaintenance(values, recordId)
+        clearRemarkSearchCache(userId)
         setVehicles((current) =>
           current.map((vehicle) =>
             vehicle.id === vehicleId ? { ...vehicle, lastOdometerKm } : vehicle,
@@ -711,6 +712,7 @@ export function TrackerDashboard({
           vehicle={selected}
           initial={editing}
           busy={pending}
+          remarkCacheScope={userId}
           onClose={() => {
             setDialog(null)
             setEditing(null)

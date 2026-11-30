@@ -176,12 +176,14 @@ export function ServiceDialog({
   vehicle,
   initial,
   busy,
+  remarkCacheScope,
   onClose,
   onSave,
 }: {
   vehicle: MaintenanceVehicle
   initial: MaintenanceRecord | null
   busy: boolean
+  remarkCacheScope: string
   onClose: () => void
   onSave: (value: MaintenanceFormValues) => void
 }) {
@@ -374,19 +376,21 @@ export function ServiceDialog({
           </div>
           {isAddingItem && (
             <div className="item-entry-form" id="item-entry-form">
-              <label className="form-label item-entry-remark">
+              <div className="form-label item-entry-remark">
                 {t`Remark`}
                 <RemarkPicker
                   label={t`Remark`}
                   placeholder={t`Search or select a remark`}
                   value={draftRemark}
                   onSelect={setDraftRemark}
+                  cacheScope={remarkCacheScope}
                 />
-              </label>
-              <label className="form-label">
+              </div>
+              <div className="form-label">
                 {t`Price`} USD ($)
                 <input
                   type="text"
+                  aria-label={t`Price USD`}
                   inputMode="decimal"
                   maxLength={31}
                   value={draftPriceUsd}
@@ -398,11 +402,12 @@ export function ServiceDialog({
                     if (value !== null) setDraftPriceUsd(value)
                   }}
                 />
-              </label>
-              <label className="form-label">
+              </div>
+              <div className="form-label">
                 {t`Price`} KHR (៛)
                 <input
                   type="text"
+                  aria-label={t`Price KHR`}
                   inputMode="decimal"
                   maxLength={31}
                   value={draftPriceKhr}
@@ -414,7 +419,7 @@ export function ServiceDialog({
                     if (value !== null) setDraftPriceKhr(value)
                   }}
                 />
-              </label>
+              </div>
               <button
                 type="button"
                 className="button quiet item-add-button"
@@ -467,6 +472,7 @@ export function ServiceDialog({
                               inputClassName="line-item-input"
                               value={editingItem.remark}
                               onSelect={selectEditedRemark}
+                              cacheScope={remarkCacheScope}
                             />
                           </td>
                           <td>

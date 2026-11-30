@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLingui } from '@lingui/react/macro'
-import { ChevronDown, CirclePlus, Pencil, Search, X } from 'lucide-react'
+import { Check, ChevronsUpDown, CirclePlus, Pencil, Search, X } from 'lucide-react'
 import {
   createMaintenanceRemark,
   deleteMaintenanceRemark,
@@ -13,6 +13,48 @@ import {
 } from '@/app/actions/tracker'
 import { StandardTable, type ColumnDefinition } from '@/components/standard-table'
 import type { RemarkOption } from '@/components/tracker/types'
+
+type RemarkSearchCacheEntry = { results: RemarkOption[]; expiresAt: number }
+const remarkSearchCacheTtl = 30_000
+const remarkSearchCacheLimit = 50
+const remarkSearchCache = new Map<string, Map<string, RemarkSearchCacheEntry>>()
+
+function getCachedRemarkSearch(cacheScope: string, query: string) {
+  const scopedCache = remarkSearchCache.get(cacheScope)
+  const normalizedQuery = query.trim().toLowerCase()
+  const entry = scopedCache?.get(normalizedQuery)
+  if (!entry) return undefined
+  if (entry.expiresAt <= Date.now()) {
+    scopedCache?.delete(normalizedQuery)
+    return undefined
+  }
+  scopedCache?.delete(normalizedQuery)
+  scopedCache?.set(normalizedQuery, entry)
+  return entry.results
+}
+
+function cacheRemarkSearch(cacheScope: string, query: string, results: RemarkOption[]) {
+  let scopedCache = remarkSearchCache.get(cacheScope)
+  if (!scopedCache) {
+    scopedCache = new Map()
+    remarkSearchCache.set(cacheScope, scopedCache)
+  }
+  const normalizedQuery = query.trim().toLowerCase()
+  scopedCache.delete(normalizedQuery)
+  scopedCache.set(normalizedQuery, {
+    results,
+    expiresAt: Date.now() + remarkSearchCacheTtl,
+  })
+  if (scopedCache.size > remarkSearchCacheLimit) {
+    const oldestQuery = scopedCache.keys().next().value
+    if (oldestQuery !== undefined) scopedCache.delete(oldestQuery)
+  }
+}
+
+export function clearRemarkSearchCache(cacheScope?: string) {
+  if (cacheScope === undefined) remarkSearchCache.clear()
+  else remarkSearchCache.delete(cacheScope)
+}
 
 export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () => void }) {
   const { t } = useLingui()
@@ -82,6 +124,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
       const savedName = editingRemark
         ? await updateMaintenanceRemark(editingRemark.id, trimmedName)
         : await createMaintenanceRemark(trimmedName)
+      clearRemarkSearchCache()
       if (editingRemark) {
         onHistoryChanged()
         setRemarks((current) =>
@@ -123,6 +166,7 @@ export function RemarkManagement({ onHistoryChanged }: { onHistoryChanged: () =>
     setNotice('')
     try {
       await deleteMaintenanceRemark(remark.id)
+      clearRemarkSearchCache()
       setRemarks((current) => current.filter((item) => item.id !== remark.id))
       if (editingRemark?.id === remark.id) {
         setEditingRemark(null)
@@ -246,16 +290,20 @@ export function RemarkPicker({
   label,
   placeholder,
   inputClassName,
+  cacheScope,
 }: {
   value: string
   onSelect: (name: string) => void
   label: string
   placeholder?: string
   inputClassName?: string
+  cacheScope: string
 }) {
   const { t } = useLingui()
   const listId = useId()
-  const inputRef = useRef<HTMLInputElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const [menuPosition, setMenuPosition] = useState<{
     top: number | undefined
     bottom: number | undefined
@@ -263,10 +311,10 @@ export function RemarkPicker({
     width: number
     maxHeight: number
   } | null>(null)
-  const [query, setQuery] = useState(value)
+  const [query, setQuery] = useState('')
   const [options, setOptions] = useState<RemarkOption[]>([])
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const normalizedQuery = query.trim()
@@ -274,7 +322,7 @@ export function RemarkPicker({
     (option) => option.name.toLowerCase() === normalizedQuery.toLowerCase(),
   )
   const updateMenuPosition = useCallback(() => {
-    const bounds = inputRef.current?.getBoundingClientRect()
+    const bounds = triggerRef.current?.getBoundingClientRect()
     if (!bounds) return
 
     const viewportWidth = window.innerWidth
@@ -303,8 +351,20 @@ export function RemarkPicker({
 
   const openMenu = useCallback(() => {
     updateMenuPosition()
+    setQuery('')
+    setActiveIndex(-1)
+    const cachedResults = getCachedRemarkSearch(cacheScope, '')
+    setOptions(cachedResults ?? [])
+    setLoading(cachedResults === undefined)
+    setError('')
     setIsOpen(true)
-  }, [updateMenuPosition])
+  }, [cacheScope, updateMenuPosition])
+
+  const closeMenu = useCallback(() => {
+    setIsOpen(false)
+    setQuery('')
+    setActiveIndex(-1)
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -318,19 +378,47 @@ export function RemarkPicker({
   }, [isOpen, updateMenuPosition])
 
   useEffect(() => {
+    if (!isOpen) return
+    const focusFrame = window.requestAnimationFrame(() => searchInputRef.current?.focus())
+    return () => window.cancelAnimationFrame(focusFrame)
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleClickOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !triggerRef.current?.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
+      ) {
+        closeMenu()
+      }
+    }
+
+    document.addEventListener('pointerdown', handleClickOutside)
+    return () => document.removeEventListener('pointerdown', handleClickOutside)
+  }, [closeMenu, isOpen])
+
+  useEffect(() => {
     if (!isOpen || activeIndex < 0) return
     document.getElementById(`${listId}-option-${activeIndex}`)?.scrollIntoView({ block: 'nearest' })
   }, [activeIndex, isOpen, listId])
 
   useEffect(() => {
+    if (!isOpen) return
+    if (getCachedRemarkSearch(cacheScope, normalizedQuery) !== undefined) return
+
     let cancelled = false
     const timer = window.setTimeout(() => {
       setLoading(true)
       setOptions([])
       setError('')
-      searchMaintenanceRemarks(query)
+      searchMaintenanceRemarks(normalizedQuery)
         .then((results) => {
-          if (!cancelled) setOptions(results)
+          if (!cancelled) {
+            setOptions(results)
+            cacheRemarkSearch(cacheScope, normalizedQuery, results)
+          }
         })
         .catch((searchError: unknown) => {
           if (cancelled) return
@@ -350,44 +438,36 @@ export function RemarkPicker({
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [query, t])
-
-  useEffect(() => {
-    if (normalizedQuery && exactMatch) onSelect(exactMatch.name)
-  }, [exactMatch, normalizedQuery, onSelect])
+  }, [cacheScope, isOpen, normalizedQuery, t])
 
   function updateQuery(nextValue: string) {
     setQuery(nextValue)
-    setLoading(true)
+    const cachedResults = getCachedRemarkSearch(cacheScope, nextValue)
+    setOptions(cachedResults ?? [])
+    setLoading(cachedResults === undefined)
     setError('')
     setActiveIndex(-1)
-    const matchingOption = options.find(
-      (option) => option.name.toLowerCase() === nextValue.trim().toLowerCase(),
-    )
-    onSelect(matchingOption?.name ?? '')
   }
 
   function selectOption(option: RemarkOption) {
-    updateQuery(option.name)
-    setIsOpen(false)
-    inputRef.current?.focus()
+    onSelect(option.name)
+    closeMenu()
+    triggerRef.current?.focus()
   }
 
   function selectNewRemark() {
     if (!normalizedQuery || exactMatch || loading || error) return
     onSelect(normalizedQuery)
-    setIsOpen(false)
-    inputRef.current?.focus()
+    closeMenu()
+    triggerRef.current?.focus()
   }
 
-  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+  function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      openMenu()
       setActiveIndex((current) => (options.length ? (current + 1) % options.length : -1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      openMenu()
       setActiveIndex((current) =>
         options.length ? (current <= 0 ? options.length - 1 : current - 1) : -1,
       )
@@ -399,72 +479,91 @@ export function RemarkPicker({
       else selectNewRemark()
     } else if (event.key === 'Escape' && isOpen) {
       event.preventDefault()
-      setIsOpen(false)
-      setActiveIndex(-1)
+      closeMenu()
+      triggerRef.current?.focus()
+    }
+  }
+
+  function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {
+      event.preventDefault()
+      if (!isOpen) openMenu()
+    } else if (event.key === 'Escape' && isOpen) {
+      event.preventDefault()
+      closeMenu()
     }
   }
 
   return (
     <div className="remark-picker">
       <div className="remark-picker-input">
-        <input
-          ref={inputRef}
-          className={inputClassName}
-          type="text"
-          autoComplete="off"
-          maxLength={160}
+        <button
+          ref={triggerRef}
+          type="button"
+          className={`remark-picker-trigger${inputClassName ? ` ${inputClassName}` : ''}${value ? ' has-value' : ' placeholder'}`}
           aria-label={label}
-          role="combobox"
-          aria-autocomplete="list"
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-controls={listId}
-          aria-activedescendant={
-            isOpen && activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
-          }
-          placeholder={placeholder}
-          value={query}
-          onFocus={openMenu}
-          onClick={openMenu}
-          onBlur={() => setIsOpen(false)}
-          onKeyDown={handleInputKeyDown}
-          onChange={(event) => updateQuery(event.target.value)}
-        />
-        {query ? (
+          onKeyDown={handleTriggerKeyDown}
+          onClick={() => (isOpen ? closeMenu() : openMenu())}
+        >
+          <span className="remark-picker-trigger-value">{value || placeholder}</span>
+        </button>
+        <span className="remark-picker-chevron" aria-hidden="true">
+          <ChevronsUpDown size={15} />
+        </span>
+        {value && (
           <button
             type="button"
-            className="remark-picker-control"
+            className="remark-picker-control remark-picker-clear-control"
             aria-label={t`Clear remark`}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              updateQuery('')
-              openMenu()
-              inputRef.current?.focus()
-            }}
+            onClick={() => onSelect('')}
           >
             <X size={14} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={`remark-picker-control${isOpen ? ' open' : ''}`}
-            aria-label={placeholder ?? label}
-            aria-expanded={isOpen}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              if (isOpen) setIsOpen(false)
-              else openMenu()
-              inputRef.current?.focus()
-            }}
-          >
-            <ChevronDown size={14} />
           </button>
         )}
       </div>
       {isOpen &&
         menuPosition &&
         createPortal(
-          <div className="remark-picker-menu" style={menuPosition}>
+          <div className="remark-picker-menu" ref={menuRef} style={menuPosition}>
+            <div className="remark-picker-search">
+              <Search size={15} aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                autoComplete="off"
+                maxLength={160}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-label={t`Search remarks`}
+                placeholder={t`Search remarks`}
+                value={query}
+                onChange={(event) => updateQuery(event.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+                aria-controls={listId}
+                aria-activedescendant={
+                  activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+                }
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="remark-picker-search-clear"
+                  aria-label={t`Clear search`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    updateQuery('')
+                    searchInputRef.current?.focus()
+                  }}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
             <div className="remark-picker-list" id={listId} role="listbox" aria-label={label}>
               {loading ? (
                 <div
@@ -476,22 +575,27 @@ export function RemarkPicker({
                   {t`Searching remarks...`}
                 </div>
               ) : options.length ? (
-                options.map((option, index) => (
-                  <button
-                    type="button"
-                    className="remark-picker-option"
-                    id={`${listId}-option-${index}`}
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    tabIndex={-1}
-                    key={option.id}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => selectOption(option)}
-                  >
-                    {option.name}
-                  </button>
-                ))
+                options.map((option, index) => {
+                  const isSelected = option.name.toLowerCase() === value.trim().toLowerCase()
+                  return (
+                    <button
+                      type="button"
+                      className="remark-picker-option"
+                      id={`${listId}-option-${index}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      data-highlighted={index === activeIndex}
+                      tabIndex={-1}
+                      key={option.id}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => selectOption(option)}
+                    >
+                      <span>{option.name}</span>
+                      {isSelected && <Check size={15} aria-hidden="true" />}
+                    </button>
+                  )
+                })
               ) : !error ? (
                 <div
                   className="remark-picker-state"

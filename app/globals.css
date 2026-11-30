@@ -900,18 +900,63 @@ body {
   position: relative;
   width: 100%;
 }
-.remark-picker-input > input {
+.remark-picker-trigger {
+  display: flex;
   width: 100%;
-  padding-right: 34px;
-  color-scheme: dark;
+  min-height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid #363e4b;
+  border-radius: 6px;
   background: #121720;
   color: #eee;
-  border-color: #363e4b;
+  font: inherit;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.remark-picker-trigger:hover,
+.remark-picker-trigger[aria-expanded='true'] {
+  border-color: #dba14d;
+}
+.remark-picker-trigger[aria-expanded='true'],
+.remark-picker-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #dba14d22;
+}
+.remark-picker-trigger.placeholder .remark-picker-trigger-value {
+  color: #6e7784;
+}
+.remark-picker-trigger-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remark-picker-chevron {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  color: #89919d;
+  pointer-events: none;
+}
+.remark-picker-trigger.has-value {
+  padding-right: 58px;
+}
+.remark-picker-input > .remark-picker-clear-control {
+  right: 30px;
 }
 .remark-picker-control {
   position: absolute;
   top: 50%;
-  right: 6px;
   display: grid;
   width: 22px;
   height: 22px;
@@ -919,19 +964,13 @@ body {
   transform: translateY(-50%);
   border: 0;
   border-radius: 5px;
-  background: #121720;
+  background: #202731;
   color: #89919d;
   cursor: pointer;
 }
 .remark-picker-control:hover {
   background: #2c333e;
   color: #f0ad4e;
-}
-.remark-picker-control.open svg {
-  transform: rotate(180deg);
-}
-.remark-picker-control svg {
-  transition: transform 140ms ease;
 }
 .remark-picker-menu {
   position: fixed;
@@ -941,23 +980,68 @@ body {
   max-height: 360px;
   overflow: hidden;
   border: 1px solid #3a424e;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #1b222c;
   box-shadow: 0 12px 28px #00000066;
+}
+.remark-picker-search {
+  display: flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-bottom: 1px solid #303743;
+  color: #89919d;
+}
+.remark-picker-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #eee;
+  font: inherit;
+  font-size: 10px;
+}
+.remark-picker-search input::placeholder {
+  color: #89919d;
+}
+.remark-picker-search-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #89919d;
+  cursor: pointer;
+}
+.remark-picker-search-clear:hover {
+  background: #2c333e;
+  color: #f0ad4e;
 }
 .remark-picker-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 5px;
+  padding: 6px;
+  scrollbar-color: #48515e transparent;
+  scrollbar-width: thin;
 }
 .remark-picker-option {
-  display: block;
+  display: flex;
   width: 100%;
-  min-height: 34px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: #dadddf;
   font: inherit;
@@ -966,15 +1050,32 @@ body {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+.remark-picker-option > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.remark-picker-option > svg {
+  flex: 0 0 auto;
+  color: #e5ae5c;
+}
 .remark-picker-option:hover,
+.remark-picker-option[data-highlighted='true'],
 .remark-picker-option[aria-selected='true'] {
   background: #2b3038;
   color: #f2c77f;
 }
 .remark-picker-state {
-  padding: 10px;
+  padding: 12px 10px;
   color: #89919d;
   font-size: 9px;
+  text-align: center;
+}
+.remark-picker-menu .remark-picker-message {
+  margin: 0;
+  padding: 8px 10px;
+}
+.remark-picker-menu .remark-picker-create {
+  flex: 0 0 auto;
 }
 .remark-table {
   --background: #191f29;
@@ -1806,6 +1907,12 @@ body {
 .line-item-input:focus {
   border-color: #dba14d;
   box-shadow: 0 0 0 2px #dba14d22;
+}
+.remark-picker-trigger.line-item-input {
+  padding-right: 10px;
+}
+.remark-picker-trigger.line-item-input.has-value {
+  padding-right: 58px;
 }
 .line-item-actions {
   display: flex;
