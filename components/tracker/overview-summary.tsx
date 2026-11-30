@@ -62,6 +62,7 @@ export function OverviewSummary({
       : null
   }
   const daysSinceLatestService = daysSince(latestServiceDate)
+  const daysSinceLastTracked = daysSince(latestTrackedOdometer?.serviceDate)
   const distanceSincePrevious =
     latestOdometer &&
     previousTrackedOdometer &&
@@ -136,9 +137,17 @@ export function OverviewSummary({
         }
         valueTone="violet"
         note={
-          latestTrackedOdometer
-            ? `${t`Last tracked`}\n${dateLabel(latestTrackedOdometer.serviceDate, locale)}`
-            : t`No tracked reading yet`
+          latestTrackedOdometer ? (
+            <span className="stat-note-row">
+              <span>{t`Last tracked`}</span>
+              <span className="stat-note-right">
+                {daysSinceLastTracked !== null ? `${daysAgo(daysSinceLastTracked)} · ` : ''}
+                {dateLabel(latestTrackedOdometer.serviceDate, locale)}
+              </span>
+            </span>
+          ) : (
+            t`No tracked reading yet`
+          )
         }
         accent="violet"
         warning={odometerOverLimit || oilAgeOverLimit}
@@ -147,28 +156,28 @@ export function OverviewSummary({
             <div className="stat-details">
               {odometerLimitKm !== null && (
                 <div className={`stat-detail${odometerOverLimit ? ' over-limit' : ''}`}>
-                  <span>
+                  <span className="stat-detail-label">{t`Since last tracked`}</span>
+                  <strong className="stat-detail-value">
                     {distanceSincePrevious !== null
-                      ? t`Since last tracked: ${distanceSincePrevious.toLocaleString(locale)} km`
+                      ? `${distanceSincePrevious.toLocaleString(locale)} / ${odometerLimitKm.toLocaleString(locale)} km`
                       : latestOdometer &&
                           previousTrackedOdometer &&
                           latestOdometer.odometerKm < previousTrackedOdometer.odometerKm
                         ? t`Latest reading is below the previous one`
                         : t`Add another tracked reading to start km tracking`}
-                  </span>
-                  <span>{t`Limit: ${odometerLimitKm.toLocaleString(locale)} km`}</span>
-                  {odometerOverLimit && <strong>{t`Over limit`}</strong>}
+                  </strong>
+                  {odometerOverLimit && <span className="stat-detail-status">{t`Over limit`}</span>}
                 </div>
               )}
               {oilAgeLimitMonths !== null && (
                 <div className={`stat-detail${oilAgeOverLimit ? ' over-limit' : ''}`}>
-                  <span>
-                    {oilAgeLabel ? t`Oil age: ${oilAgeLabel}` : t`No tracked reading date yet`}
-                  </span>
-                  <span>
-                    {t`${plural(oilAgeLimitMonths, { one: '# month limit', other: '# months limit' })}`}
-                  </span>
-                  {oilAgeOverLimit && <strong>{t`Over limit`}</strong>}
+                  <span className="stat-detail-label">{t`Oil age`}</span>
+                  <strong className="stat-detail-value">
+                    {oilAgeLabel
+                      ? `${oilAgeLabel} / ${t`${plural(oilAgeLimitMonths, { one: '# month limit', other: '# months limit' })}`}`
+                      : t`No tracked reading date yet`}
+                  </strong>
+                  {oilAgeOverLimit && <span className="stat-detail-status">{t`Over limit`}</span>}
                 </div>
               )}
             </div>

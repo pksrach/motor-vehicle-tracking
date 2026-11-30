@@ -599,10 +599,23 @@ body {
   color: #83c7b2;
 }
 .stat-note {
+  display: grid;
+  width: 100%;
+  gap: 2px;
   margin-top: 7px;
   color: #8e96a2;
-  font-size: 9px;
+  font-size: 10px;
   white-space: pre-line;
+}
+.stat-note-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.stat-note-right {
+  text-align: right;
 }
 .stat-card-warning {
   border-color: #704743;
@@ -610,19 +623,35 @@ body {
 .stat-details {
   display: grid;
   width: 100%;
-  gap: 9px;
-  margin-top: 11px;
+  gap: 8px;
+  margin-top: 10px;
 }
 .stat-detail {
   display: grid;
-  gap: 3px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
   color: #9da5b0;
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.4;
 }
-.stat-detail.over-limit strong {
+.stat-detail-label {
+  min-width: 0;
+}
+.stat-detail-value {
+  max-width: 100%;
+  text-align: right;
+  font-size: 9px;
+  font-weight: 600;
+}
+.stat-detail-status {
+  grid-column: 2;
+  justify-self: end;
+}
+.stat-detail.over-limit .stat-detail-value,
+.stat-detail.over-limit .stat-detail-status {
   color: #f0aaa2;
-  font-size: 8px;
+  font-size: 9px;
 }
 .stat-action {
   display: inline-flex;
@@ -2108,6 +2137,9 @@ body {
     font-size: 18px;
   }
   .stat-note {
+    font-size: 9px;
+  }
+  .stat-note-row {
     font-size: 8px;
   }
   .vehicle-list {

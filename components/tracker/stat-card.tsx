@@ -19,7 +19,7 @@ export function DashboardStat({
   valueTone?: 'usd' | 'khr' | 'violet' | 'amber'
   valueLabel?: string
   secondaryValue?: { label: string; value: string; tone?: 'usd' | 'khr' }
-  note: string
+  note: ReactNode
   accent: string
   details?: ReactNode
   action?: ReactNode
