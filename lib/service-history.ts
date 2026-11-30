@@ -41,19 +41,7 @@ export const serviceHistoryPageSchema = z.object({
       usd: z.number(),
       khr: z.number(),
     }),
-    latestOdometer: z
-      .object({
-        odometerKm: z.number().int().nonnegative(),
-        serviceDate: z.iso.datetime(),
-      })
-      .nullable(),
     latestTrackedOdometer: z
-      .object({
-        odometerKm: z.number().int().nonnegative(),
-        serviceDate: z.iso.datetime(),
-      })
-      .nullable(),
-    previousTrackedOdometer: z
       .object({
         odometerKm: z.number().int().nonnegative(),
         serviceDate: z.iso.datetime(),

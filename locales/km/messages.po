@@ -12,11 +12,11 @@ msgstr "យានដ្ឋានរបស់អ្នករួចរាល់ហ
 msgid "Add the first service record"
 msgstr "បន្ថែមកំណត់ត្រាថែទាំដំបូង"
 
-#: components/tracker-dashboard.tsx:492
+#: components/tracker-dashboard.tsx:516
 msgid "Good {greeting}, {name}."
 msgstr "សួស្តី {name}"
 
-#: components/tracker/overview-summary.tsx:86
+#: components/tracker/overview-summary.tsx:90
 msgid "{count}d ago"
 msgstr "កន្លងទៅ {count} ថ្ងៃ"
 
@@ -24,7 +24,7 @@ msgstr "កន្លងទៅ {count} ថ្ងៃ"
 msgid "Save line item"
 msgstr "រក្សាទុកធាតុ"
 
-#: components/tracker-dashboard.tsx:138
+#: components/tracker-dashboard.tsx:139
 msgid "Error: Browser storage is unavailable, so the selected vehicle could not be restored."
 msgstr "កំហុស៖ មិនអាចប្រើកន្លែងផ្ទុកក្នុងកម្មវិធីរុករកបានទេ ដូច្នេះមិនអាចស្ដារយានយន្តដែលបានជ្រើសរើសឡើងវិញ។"
 
@@ -40,7 +40,7 @@ msgstr "ប្រព័ន្ធទាំងអស់រួចរាល់"
 msgid "Notes"
 msgstr "កំណត់ចំណាំ"
 
-#: components/tracker-dashboard.tsx:490
+#: components/tracker-dashboard.tsx:514
 msgid "YOUR GARAGE, IN GOOD ORDER"
 msgstr "យានដ្ឋានរបស់អ្នក រៀបចំបានយ៉ាងល្អ"
 
@@ -61,11 +61,11 @@ msgstr "ឈ្មោះកំណត់សម្គាល់"
 msgid "Service visit updated."
 msgstr "បានធ្វើបច្ចុប្បន្នភាពការថែទាំ។"
 
-#: components/tracker-dashboard.tsx:91
+#: components/tracker-dashboard.tsx:92
 msgid "Invalid service date"
 msgstr "កាលបរិច្ឆេទថែទាំមិនត្រឹមត្រូវទេ។"
 
-#: components/tracker-dashboard.tsx:565
+#: components/tracker-dashboard.tsx:589
 msgid "PLATE NOT ADDED"
 msgstr "មិនទាន់បញ្ចូលស្លាកលេខ"
 
@@ -89,15 +89,15 @@ msgstr "បានធ្វើបច្ចុប្បន្នភាពកំណ
 msgid "Add your first vehicle"
 msgstr "បន្ថែមយានយន្តដំបូង"
 
-#: components/tracker/overview-summary.tsx:192
+#: components/tracker/overview-summary.tsx:251
 msgid "Set limits"
 msgstr "កំណត់កម្រិត"
 
-#: components/tracker/overview-summary.tsx:177
+#: components/tracker/overview-summary.tsx:236
 msgid "{oilAgeLimitMonths, plural, one {# month limit} other {# months limit}}"
 msgstr "{oilAgeLimitMonths} ខែ ជាកម្រិត"
 
-#: components/tracker-dashboard.tsx:452
+#: components/tracker-dashboard.tsx:476
 msgid "Service visit deleted."
 msgstr "បានលុបកំណត់ត្រាថែទាំ។"
 
@@ -131,11 +131,11 @@ msgstr "កំណត់ត្រាយានយន្តរបស់អ្នក
 msgid "Overview"
 msgstr "ទិដ្ឋភាពទូទៅ"
 
-#: components/tracker-dashboard.tsx:151
+#: components/tracker-dashboard.tsx:152
 msgid "Driver"
 msgstr "អ្នកបើកបរ"
 
-#: components/tracker/overview-summary.tsx:174
+#: components/tracker/overview-summary.tsx:233
 msgid "Oil age"
 msgstr "អាយុកាលប្រេង"
 
@@ -155,7 +155,7 @@ msgstr "លុបធាតុនេះ"
 msgid "Alex Morgan"
 msgstr "Alex Morgan"
 
-#: components/tracker-dashboard.tsx:493
+#: components/tracker-dashboard.tsx:517
 msgid "Stay ahead of every mile. Your vehicle care, all in one place."
 msgstr "តាមដានរាល់ដំណើរ និងការថែទាំយានយន្តរបស់អ្នកនៅកន្លែងតែមួយ។"
 
@@ -167,15 +167,15 @@ msgstr "ខែ"
 msgid "Actions"
 msgstr "សកម្មភាព"
 
-#: components/tracker/overview-summary.tsx:126
+#: components/tracker/overview-summary.tsx:169
 msgid "No visits yet"
 msgstr "មិនទាន់មានការថែទាំទេ"
 
-#: components/tracker-dashboard.tsx:613
+#: components/tracker-dashboard.tsx:637
 msgid "Small checks."
 msgstr "ពិនិត្យតិចតួច។"
 
-#: components/tracker-dashboard.tsx:683
+#: components/tracker-dashboard.tsx:707
 msgid "Delete visit"
 msgstr "លុបការថែទាំ"
 
@@ -183,7 +183,8 @@ msgstr "លុបការថែទាំ"
 msgid "e.g. 5,000"
 msgstr "ឧ. 5,000"
 
-#: components/tracker/overview-summary.tsx:112
+#: components/tracker/overview-summary.tsx:116
+#: components/tracker/overview-summary.tsx:138
 msgid "LAST ODOMETER"
 msgstr "ចម្ងាយលើម៉ែត្រចុងក្រោយ"
 
@@ -209,11 +210,11 @@ msgstr "មានគណនីរួចហើយឬ?"
 msgid "Password"
 msgstr "ពាក្យសម្ងាត់"
 
-#: components/tracker/overview-summary.tsx:92
+#: components/tracker/overview-summary.tsx:96
 msgid "Maintenance summary"
 msgstr "សេចក្ដីសង្ខេបការថែទាំ"
 
-#: components/tracker-dashboard.tsx:611
+#: components/tracker-dashboard.tsx:635
 msgid "A LITTLE HEAD START"
 msgstr "គន្លឹះតូចមួយ"
 
@@ -221,7 +222,7 @@ msgstr "គន្លឹះតូចមួយ"
 msgid "Motor & Vehicle Tracking"
 msgstr "ការតាមដានម៉ូតូ និងយានយន្ត"
 
-#: components/tracker-dashboard.tsx:492
+#: components/tracker-dashboard.tsx:516
 msgid "Welcome, {name}."
 msgstr "សូមស្វាគមន៍ {name}។"
 
@@ -238,7 +239,7 @@ msgstr "ពាក្យសម្ងាត់របស់អ្នក"
 msgid "Price"
 msgstr "តម្លៃ"
 
-#: components/tracker-dashboard.tsx:502
+#: components/tracker-dashboard.tsx:526
 msgid "Could not load service history. Please try again."
 msgstr "មិនអាចផ្ទុកប្រវត្តិថែទាំបានទេ។ សូមព្យាយាមម្ដងទៀត។"
 
@@ -259,7 +260,7 @@ msgstr "អាសយដ្ឋានអ៊ីមែល"
 msgid "Price KHR"
 msgstr "តម្លៃរៀល"
 
-#: components/tracker-dashboard.tsx:604
+#: components/tracker-dashboard.tsx:628
 msgid "Choose a vehicle to see its details."
 msgstr "ជ្រើសរើសយានយន្ត ដើម្បីមើលព័ត៌មានលម្អិត។"
 
@@ -267,7 +268,7 @@ msgstr "ជ្រើសរើសយានយន្ត ដើម្បីមើ�
 msgid "Every mile."
 msgstr "រាល់ចម្ងាយ។"
 
-#: components/tracker-dashboard.tsx:677
+#: components/tracker-dashboard.tsx:701
 msgid "Delete service visit?"
 msgstr "លុបកំណត់ត្រាថែទាំនេះឬ?"
 
@@ -275,8 +276,8 @@ msgstr "លុបកំណត់ត្រាថែទាំនេះឬ?"
 msgid "Remark deleted."
 msgstr "បានលុបកំណត់សម្គាល់។"
 
-#: components/tracker-dashboard.tsx:600
-#: components/tracker-dashboard.tsx:683
+#: components/tracker-dashboard.tsx:624
+#: components/tracker-dashboard.tsx:707
 msgid "Remove vehicle"
 msgstr "ដកយានយន្តចេញ"
 
@@ -292,7 +293,7 @@ msgstr "↑  តាមលំដាប់ពេលវេលា"
 msgid "At least 8 characters"
 msgstr "យ៉ាងហោចណាស់ ៨ តួអក្សរ"
 
-#: components/tracker-dashboard.tsx:92
+#: components/tracker-dashboard.tsx:93
 msgid "Enter an odometer reading to track it."
 msgstr "សូមបញ្ចូលការអានម៉ែត្រចម្ងាយ ដើម្បីតាមដានវា។"
 
@@ -304,15 +305,15 @@ msgstr "ព័ត៌មានមានប្រយោជន៍សម្រាប
 msgid "Creating account…"
 msgstr "កំពុងបង្កើតគណនី…"
 
-#: components/tracker/overview-summary.tsx:95
+#: components/tracker/overview-summary.tsx:99
 msgid "SERVICE VISITS"
 msgstr "ចំនួនដងនៃការថែទាំ"
 
-#: components/tracker/overview-summary.tsx:85
+#: components/tracker/overview-summary.tsx:89
 msgid "{count, plural, one {# recorded visit} other {# recorded visits}}"
 msgstr "{count} ដងដែលបានកត់ត្រា"
 
-#: components/tracker-dashboard.tsx:472
+#: components/tracker-dashboard.tsx:496
 #: components/tracker/dashboard-header.tsx:40
 #: components/tracker/dashboard-sidebar.tsx:65
 msgid "Close navigation menu"
@@ -415,11 +416,11 @@ msgstr "បង្កើតគណនីរបស់អ្នក"
 msgid "Close dialog"
 msgstr "បិទប្រអប់"
 
-#: components/tracker-dashboard.tsx:90
+#: components/tracker-dashboard.tsx:91
 msgid "Vehicle not found or access denied"
 msgstr "រកមិនឃើញយានយន្ត ឬអ្នកមិនមានសិទ្ធិចូលប្រើទេ។"
 
-#: components/tracker/overview-summary.tsx:149
+#: components/tracker/overview-summary.tsx:208
 msgid "No tracked reading yet"
 msgstr "មិនទាន់មានការអានម៉ែត្រដែលបានតាមដាន"
 
@@ -431,7 +432,7 @@ msgstr "បង្កើតដោយ Motive · ការថែទាំយាន�
 msgid "{count, plural, one {in # month} other {in # months}}"
 msgstr "{count} ខែទៀត"
 
-#: components/tracker-dashboard.tsx:89
+#: components/tracker-dashboard.tsx:90
 msgid "Unauthorized"
 msgstr "មិនមានសិទ្ធិចូលប្រើទេ"
 
@@ -443,6 +444,7 @@ msgstr "ដង"
 #: components/tracker/maintenance-dialogs.tsx:164
 #: components/tracker/maintenance-dialogs.tsx:365
 #: components/tracker/maintenance-dialogs.tsx:567
+#: components/tracker/overview-summary.tsx:151
 #: components/tracker/remark-management.tsx:189
 #: components/ui/confirm-dialog.tsx:53
 msgid "Cancel"
@@ -489,7 +491,7 @@ msgstr "{count} ឆ្នាំមុន"
 msgid "Record the visit and the work completed."
 msgstr "កត់ត្រាការថែទាំ និងការងារដែលបានបញ្ចប់។"
 
-#: components/tracker-dashboard.tsx:588
+#: components/tracker-dashboard.tsx:612
 #: components/tracker/maintenance-dialogs.tsx:45
 msgid "Edit vehicle details"
 msgstr "កែសម្រួលព័ត៌មានយានយន្ត"
@@ -514,8 +516,8 @@ msgstr "កម្រិតចម្ងាយ"
 msgid "Personal workspace"
 msgstr "កន្លែងប្រើប្រាស់ផ្ទាល់ខ្លួន"
 
-#: components/tracker/overview-summary.tsx:169
-#: components/tracker/overview-summary.tsx:180
+#: components/tracker/overview-summary.tsx:228
+#: components/tracker/overview-summary.tsx:239
 msgid "Over limit"
 msgstr "លើសកម្រិត"
 
@@ -527,7 +529,7 @@ msgstr "មានបញ្ហាកើតឡើង។ សូមព្យាយ�
 msgid "Pick up right where you left off."
 msgstr "បន្តពីកន្លែងដែលអ្នកបានឈប់។"
 
-#: components/tracker/overview-summary.tsx:97
+#: components/tracker/overview-summary.tsx:101
 msgid "Start your service history"
 msgstr "ចាប់ផ្ដើមប្រវត្តិថែទាំរបស់អ្នក"
 
@@ -535,6 +537,10 @@ msgstr "ចាប់ផ្ដើមប្រវត្តិថែទាំរប
 #: components/tracker/maintenance-dialogs.tsx:560
 msgid "VISIT SUBTOTAL"
 msgstr "សរុបការថែទាំ"
+
+#: components/tracker/overview-summary.tsx:225
+msgid "Last odometer is below the last tracked reading"
+msgstr "ចម្ងាយលើម៉ែត្រចុងក្រោយតិចជាងចម្ងាយដែលបានតាមដានចុងក្រោយ"
 
 #: components/tracker-dashboard.tsx:295
 msgid "evening"
@@ -576,7 +582,7 @@ msgstr "{count} សប្ដាហ៍ទៀត"
 msgid "morning"
 msgstr "ព្រឹក"
 
-#: components/tracker-dashboard.tsx:560
+#: components/tracker-dashboard.tsx:584
 msgid "CURRENT VEHICLE"
 msgstr "យានយន្តបច្ចុប្បន្ន"
 
@@ -628,8 +634,8 @@ msgstr "ស្លាកលេខ"
 msgid "Loading your vehicle dashboard"
 msgstr "កំពុងផ្ទុកផ្ទាំងគ្រប់គ្រងយានយន្ត"
 
-#: components/tracker-dashboard.tsx:574
-#: components/tracker/overview-summary.tsx:123
+#: components/tracker-dashboard.tsx:598
+#: components/tracker/overview-summary.tsx:166
 msgid "Last service"
 msgstr "ការថែទាំចុងក្រោយ"
 
@@ -662,11 +668,11 @@ msgstr "គីឡូម៉ែត្ររវាងការអានដែលប
 msgid "GRAND TOTAL"
 msgstr "សរុបរួម"
 
-#: components/tracker-dashboard.tsx:680
+#: components/tracker-dashboard.tsx:704
 msgid "Delete this service visit and its line items?"
 msgstr "លុបការថែទាំនេះ និងធាតុទាំងអស់របស់វាឬ?"
 
-#: components/tracker-dashboard.tsx:623
+#: components/tracker-dashboard.tsx:647
 msgid "Private by design. Your records belong to your account."
 msgstr "រចនាឡើងដោយគិតពីភាពឯកជន។ កំណត់ត្រារបស់អ្នកជាកម្មសិទ្ធិគណនីរបស់អ្នក។"
 
@@ -679,7 +685,7 @@ msgstr "បន្ថែមកំណត់សម្គាល់"
 msgid "This removes the line item from this service visit."
 msgstr "ធាតុនេះនឹងត្រូវបានដកចេញពីការថែទាំនេះ។"
 
-#: components/tracker-dashboard.tsx:578
+#: components/tracker-dashboard.tsx:602
 msgid "Lifetime spend"
 msgstr "ចំណាយសរុប"
 
@@ -687,7 +693,7 @@ msgstr "ចំណាយសរុប"
 msgid "YOUR VEHICLES"
 msgstr "យានយន្តរបស់អ្នក"
 
-#: components/tracker-dashboard.tsx:568
+#: components/tracker-dashboard.tsx:592
 msgid "Visits tracked"
 msgstr "ចំនួនដងដែលបានតាមដាន"
 
@@ -695,7 +701,7 @@ msgstr "ចំនួនដងដែលបានតាមដាន"
 msgid "Optional"
 msgstr "មិនចាំបាច់បញ្ចូលក៏បាន"
 
-#: components/tracker-dashboard.tsx:93
+#: components/tracker-dashboard.tsx:94
 msgid "Record not found or access denied"
 msgstr "រកមិនឃើញកំណត់ត្រា ឬអ្នកមិនមានសិទ្ធិចូលប្រើទេ។"
 
@@ -715,7 +721,7 @@ msgstr "មិនអាចចូលបានទេនៅពេលនេះ។ �
 msgid "No work or parts added yet"
 msgstr "មិនទាន់មានការងារ ឬគ្រឿងបន្លាស់បន្ថែមនៅឡើយទេ"
 
-#: components/tracker-dashboard.tsx:618
+#: components/tracker-dashboard.tsx:642
 msgid "Keep service dates and mileage up to date to spot patterns in your vehicle care."
 msgstr "ធ្វើបច្ចុប្បន្នភាពកាលបរិច្ឆេទ និងចម្ងាយ ដើម្បីស្វែងយល់ពីការថែទាំយានយន្តរបស់អ្នក។"
 
@@ -791,7 +797,7 @@ msgstr "{count} ខែមុន"
 msgid "Build a service history that helps you stay one step ahead."
 msgstr "បង្កើតប្រវត្តិថែទាំ ដើម្បីជួយអ្នករៀបចំផែនការជាមុន។"
 
-#: components/tracker-dashboard.tsx:677
+#: components/tracker-dashboard.tsx:701
 msgid "Remove vehicle?"
 msgstr "ដកយានយន្តនេះចេញឬ?"
 
@@ -811,7 +817,7 @@ msgstr "ឧ. 6"
 msgid "Could not create your account."
 msgstr "មិនអាចបង្កើតគណនីបានទេ។"
 
-#: components/tracker/overview-summary.tsx:191
+#: components/tracker/overview-summary.tsx:250
 msgid "Edit limits"
 msgstr "កែសម្រួលកម្រិត"
 
@@ -833,7 +839,7 @@ msgstr "មានគណនីដែលប្រើអ៊ីមែលនេះរ
 msgid "Could not save remark. Please try again."
 msgstr "មិនអាចរក្សាទុកកំណត់សម្គាល់បានទេ។ សូមព្យាយាមម្ដងទៀត។"
 
-#: components/tracker/overview-summary.tsx:102
+#: components/tracker/overview-summary.tsx:106
 msgid "TOTAL SPENT"
 msgstr "ចំណាយសរុប"
 
@@ -845,7 +851,7 @@ msgstr "កំពុងផ្ទុកកំណត់សម្គាល់..."
 msgid "Update this vehicle’s name, plate number, or notes."
 msgstr "កែប្រែឈ្មោះ ស្លាកលេខ ឬកំណត់ចំណាំរបស់យានយន្តនេះ។"
 
-#: components/tracker/overview-summary.tsx:178
+#: components/tracker/overview-summary.tsx:237
 msgid "No tracked reading date yet"
 msgstr "មិនទាន់មានកាលបរិច្ឆេទអានម៉ែត្រដែលបានតាមដាន"
 
@@ -886,10 +892,6 @@ msgstr "ការងារ និងគ្រឿងបន្លាស់"
 msgid "No matching remarks."
 msgstr "រកមិនឃើញកំណត់សម្គាល់ដែលត្រូវគ្នាទេ។"
 
-#: components/tracker/overview-summary.tsx:166
-msgid "Latest reading is below the previous one"
-msgstr "ការអានចុងក្រោយទាបជាងការអានមុន"
-
 #: components/tracker/remark-management.tsx:208
 msgid "Filter remarks by name"
 msgstr "ត្រងកំណត់សម្គាល់តាមឈ្មោះ"
@@ -908,7 +910,12 @@ msgstr "ការថែទាំយានយន្តឯកជន · រចន�
 msgid "Set distance and oil-age alerts for {0}."
 msgstr "កំណត់ការជូនដំណឹងអំពីចម្ងាយ និងអាយុប្រេងសម្រាប់ {0}។"
 
-#: components/tracker/overview-summary.tsx:107
+#: components/tracker/overview-summary.tsx:177
+#: components/tracker/overview-summary.tsx:184
+msgid "Edit last odometer"
+msgstr "កែសម្រួលចម្ងាយលើម៉ែត្រចុងក្រោយ"
+
+#: components/tracker/overview-summary.tsx:111
 msgid "Across all service visits"
 msgstr "សរុបគ្រប់ដងនៃការថែទាំ"
 
@@ -916,7 +923,7 @@ msgstr "សរុបគ្រប់ដងនៃការថែទាំ"
 msgid "That email and password combination wasn’t recognized."
 msgstr "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។"
 
-#: components/tracker-dashboard.tsx:95
+#: components/tracker-dashboard.tsx:96
 #: components/tracker/remark-management.tsx:135
 msgid "Remark not found or access denied"
 msgstr "រកមិនឃើញកំណត់សម្គាល់ ឬមិនមានសិទ្ធិចូលប្រើ"
@@ -931,11 +938,11 @@ msgstr "ឱ្យបានច្បាស់។"
 
 #. placeholder {0}: oilAge.months
 #. placeholder {1}: oilAge.days
-#: components/tracker/overview-summary.tsx:88
+#: components/tracker/overview-summary.tsx:92
 msgid "{0, plural, one {# month} other {# months}} {1, plural, one {# day} other {# days}}"
 msgstr "{0} ខែ {1} ថ្ងៃ"
 
-#: components/tracker-dashboard.tsx:94
+#: components/tracker-dashboard.tsx:95
 #: components/tracker/remark-management.tsx:103
 #: components/tracker/remark-management.tsx:324
 msgid "A remark with this name already exists."
@@ -945,7 +952,7 @@ msgstr "មានកំណត់សម្គាល់ឈ្មោះនេះរ
 msgid "THE COMPLETE PICTURE"
 msgstr "ព័ត៌មានទាំងអស់"
 
-#: components/tracker/overview-summary.tsx:159
+#: components/tracker/overview-summary.tsx:218
 msgid "Since last tracked"
 msgstr "ចាប់តាំងពីការតាមដានចុងក្រោយ"
 
@@ -953,7 +960,7 @@ msgstr "ចាប់តាំងពីការតាមដានចុងក្
 msgid "Edit line item"
 msgstr "កែសម្រួលធាតុ"
 
-#: components/tracker/overview-summary.tsx:142
+#: components/tracker/overview-summary.tsx:201
 msgid "Last tracked"
 msgstr "បានតាមដានចុងក្រោយ"
 
@@ -974,7 +981,7 @@ msgstr "បោះពុម្ព / រក្សាទុកជា PDF"
 msgid "Save limits"
 msgstr "រក្សាទុកកម្រិត"
 
-#: components/tracker-dashboard.tsx:453
+#: components/tracker-dashboard.tsx:477
 msgid "Vehicle removed."
 msgstr "បានដកយានយន្តចេញ។"
 
@@ -1027,15 +1034,15 @@ msgstr "កត់ត្រាការថែទាំ"
 msgid "Records per fetch"
 msgstr "កំណត់ត្រាក្នុងមួយលើក"
 
-#: components/tracker-dashboard.tsx:645
+#: components/tracker-dashboard.tsx:669
 msgid "Vehicle added."
 msgstr "បានបន្ថែមយានយន្ត។"
 
-#: components/tracker/overview-summary.tsx:167
+#: components/tracker/overview-summary.tsx:226
 msgid "Add another tracked reading to start km tracking"
 msgstr "បន្ថែមការអានម៉ែត្រមួយទៀត ដើម្បីចាប់ផ្ដើមតាមដានចម្ងាយ"
 
-#: components/tracker/overview-summary.tsx:132
+#: components/tracker/overview-summary.tsx:191
 msgid "LAST TRACK ODOMETER"
 msgstr "ម៉ែត្រចម្ងាយដែលបានតាមដានចុងក្រោយ"
 
@@ -1050,7 +1057,8 @@ msgstr "ទើបប្រើ Motive មែនទេ?"
 msgid "Remark"
 msgstr "សេចក្ដីពិពណ៌នា"
 
-#: components/tracker-dashboard.tsx:645
+#: components/tracker-dashboard.tsx:463
+#: components/tracker-dashboard.tsx:669
 msgid "Vehicle details updated."
 msgstr "បានធ្វើបច្ចុប្បន្នភាពព័ត៌មានយានយន្ត។"
 
@@ -1058,7 +1066,7 @@ msgstr "បានធ្វើបច្ចុប្បន្នភាពព័ត
 msgid "Cancel line item edit"
 msgstr "បោះបង់ការកែសម្រួលធាតុ"
 
-#: components/tracker-dashboard.tsx:615
+#: components/tracker-dashboard.tsx:639
 msgid "Longer journeys."
 msgstr "ដំណើរឆ្ងាយជាងមុន។"
 
@@ -1080,6 +1088,7 @@ msgstr "រក្សាទុកយានយន្ត"
 
 #: components/tracker/maintenance-dialogs.tsx:95
 #: components/tracker/maintenance-dialogs.tsx:573
+#: components/tracker/overview-summary.tsx:146
 #: components/tracker/remark-management.tsx:175
 msgid "Save changes"
 msgstr "រក្សាទុកការកែប្រែ"
@@ -1092,7 +1101,7 @@ msgstr "បានរក្សាទុកការថែទាំ។"
 msgid "VISIT TOTAL"
 msgstr "សរុបការថែទាំ"
 
-#: components/tracker-dashboard.tsx:670
+#: components/tracker-dashboard.tsx:694
 msgid "Maintenance limits updated."
 msgstr "បានធ្វើបច្ចុប្បន្នភាពកម្រិតថែទាំ។"
 
@@ -1109,7 +1118,7 @@ msgstr "ខាងមុខ"
 msgid "Loading service history..."
 msgstr "កំពុងផ្ទុកប្រវត្តិថែទាំ..."
 
-#: components/tracker-dashboard.tsx:681
+#: components/tracker-dashboard.tsx:705
 msgid "Remove {vehicleName} and all its service history?"
 msgstr "ដក {vehicleName} និងប្រវត្តិថែទាំទាំងអស់ចេញឬ?"
 

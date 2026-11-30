@@ -669,6 +669,38 @@ body {
 .stat-action:hover {
   color: #f3cf92;
 }
+.stat-odometer-editor {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.stat-odometer-editor input {
+  width: 116px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid #49515d;
+  border-radius: 5px;
+  background: #11161e;
+  color: #f1f0ec;
+  font: inherit;
+  font-size: 15px;
+}
+.stat-odometer-editor button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid #343b47;
+  border-radius: 5px;
+  background: #242b35;
+  color: #e3b66f;
+  cursor: pointer;
+}
+.stat-odometer-editor button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
 .limit-dialog-hint {
   margin: 4px 0 0;
   color: #969eaa;

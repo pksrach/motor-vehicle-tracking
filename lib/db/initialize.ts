@@ -15,11 +15,42 @@ const statements = [
     "name" text NOT NULL,
     "plateNumber" text,
     "notes" text,
+    "lastOdometerKm" integer,
     "odometerLimitKm" integer,
     "oilAgeLimitMonths" integer,
     "createdAt" timestamp with time zone NOT NULL DEFAULT now(),
     "updatedAt" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  `DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'vehicle'
+          AND column_name = 'lastOdometerKm'
+      ) THEN
+        ALTER TABLE "vehicle" ADD COLUMN "lastOdometerKm" integer;
+        UPDATE "vehicle" AS vehicle
+        SET "lastOdometerKm" = (
+          SELECT record."odometerKm"
+          FROM "maintenance_record" AS record
+          WHERE record."vehicleId" = vehicle."id"
+            AND record."userId" = vehicle."userId"
+            AND record."odometerKm" IS NOT NULL
+          ORDER BY record."serviceDate" DESC, record."id" DESC
+          LIMIT 1
+        )
+        WHERE EXISTS (
+          SELECT 1
+          FROM "maintenance_record" AS record
+          WHERE record."vehicleId" = vehicle."id"
+            AND record."userId" = vehicle."userId"
+            AND record."odometerKm" IS NOT NULL
+        );
+      END IF;
+    END
+  $$`,
   'ALTER TABLE "vehicle" ADD COLUMN IF NOT EXISTS "odometerLimitKm" integer',
   'ALTER TABLE "vehicle" ADD COLUMN IF NOT EXISTS "oilAgeLimitMonths" integer',
   `CREATE TABLE IF NOT EXISTS "maintenance_record" (

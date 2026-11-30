@@ -1,8 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { ArrowUpRight, Clock3, Gauge, PenLine, Wrench } from 'lucide-react'
+import { ArrowUpRight, Check, Clock3, Gauge, PenLine, Wrench, X } from 'lucide-react'
 import { useLanguage } from '@/components/i18n-provider'
 import { DashboardStat } from '@/components/tracker/stat-card'
 import { dateLabel, khr, usd } from '@/lib/utils'
@@ -34,27 +35,30 @@ export function OverviewSummary({
   totalVisits,
   totals,
   latestServiceDate,
-  latestOdometer,
+  lastOdometerKm,
   latestTrackedOdometer,
-  previousTrackedOdometer,
   odometerLimitKm,
   oilAgeLimitMonths,
   currentTime,
   onEditLimits,
+  onSaveLastOdometer,
 }: {
   totalVisits: number
   totals: { usd: number; khr: number }
   latestServiceDate?: string
-  latestOdometer: { odometerKm: number; serviceDate: string } | null
+  lastOdometerKm: number | null
   latestTrackedOdometer: { odometerKm: number; serviceDate: string } | null
-  previousTrackedOdometer: { odometerKm: number; serviceDate: string } | null
   odometerLimitKm: number | null
   oilAgeLimitMonths: number | null
   currentTime: Date | null
   onEditLimits?: () => void
+  onSaveLastOdometer?: (value: number | null) => Promise<boolean>
 }) {
   const { t } = useLingui()
   const { locale } = useLanguage()
+  const [isEditingOdometer, setIsEditingOdometer] = useState(false)
+  const [odometerInput, setOdometerInput] = useState(lastOdometerKm?.toString() ?? '')
+  const [isSavingOdometer, setIsSavingOdometer] = useState(false)
   const daysSince = (date: string | undefined) => {
     const newestDate = date ? new Date(date) : null
     return newestDate && currentTime
@@ -63,11 +67,11 @@ export function OverviewSummary({
   }
   const daysSinceLatestService = daysSince(latestServiceDate)
   const daysSinceLastTracked = daysSince(latestTrackedOdometer?.serviceDate)
-  const distanceSincePrevious =
-    latestOdometer &&
-    previousTrackedOdometer &&
-    latestOdometer.odometerKm >= previousTrackedOdometer.odometerKm
-      ? latestOdometer.odometerKm - previousTrackedOdometer.odometerKm
+  const distanceSinceLastTracked =
+    lastOdometerKm !== null &&
+    latestTrackedOdometer &&
+    lastOdometerKm >= latestTrackedOdometer.odometerKm
+      ? lastOdometerKm - latestTrackedOdometer.odometerKm
       : null
   const oilAge =
     latestTrackedOdometer && currentTime
@@ -75,8 +79,8 @@ export function OverviewSummary({
       : null
   const odometerOverLimit =
     odometerLimitKm !== null &&
-    distanceSincePrevious !== null &&
-    distanceSincePrevious > odometerLimitKm
+    distanceSinceLastTracked !== null &&
+    distanceSinceLastTracked > odometerLimitKm
   const oilAgeOverLimit =
     oilAgeLimitMonths !== null &&
     oilAge !== null &&
@@ -110,12 +114,51 @@ export function OverviewSummary({
       <DashboardStat
         icon={<Clock3 size={17} />}
         label={t`LAST ODOMETER`}
-        value={
-          latestOdometer
-            ? `${latestOdometer.odometerKm.toLocaleString(locale)} km`
-            : latestServiceDate && daysSinceLatestService !== null
-              ? daysAgo(daysSinceLatestService)
-              : '—'
+        value={lastOdometerKm !== null ? `${lastOdometerKm.toLocaleString(locale)} km` : '—'}
+        valueContent={
+          isEditingOdometer ? (
+            <form
+              className="stat-odometer-editor"
+              onSubmit={async (event) => {
+                event.preventDefault()
+                if (!onSaveLastOdometer) return
+                setIsSavingOdometer(true)
+                try {
+                  const saved = await onSaveLastOdometer(
+                    odometerInput === '' ? null : Number(odometerInput),
+                  )
+                  if (saved) setIsEditingOdometer(false)
+                } finally {
+                  setIsSavingOdometer(false)
+                }
+              }}
+            >
+              <input
+                autoFocus
+                aria-label={t`LAST ODOMETER`}
+                type="number"
+                min="0"
+                max="2147483647"
+                step="1"
+                value={odometerInput}
+                onChange={(event) => setOdometerInput(event.target.value)}
+              />
+              <button type="submit" aria-label={t`Save changes`} disabled={isSavingOdometer}>
+                <Check size={14} />
+              </button>
+              <button
+                type="button"
+                aria-label={t`Cancel`}
+                disabled={isSavingOdometer}
+                onClick={() => {
+                  setOdometerInput(lastOdometerKm?.toString() ?? '')
+                  setIsEditingOdometer(false)
+                }}
+              >
+                <X size={14} />
+              </button>
+            </form>
+          ) : undefined
         }
         valueTone="amber"
         note={
@@ -126,6 +169,22 @@ export function OverviewSummary({
             : t`No visits yet`
         }
         accent="amber"
+        action={
+          onSaveLastOdometer && !isEditingOdometer ? (
+            <button
+              type="button"
+              className="stat-action"
+              aria-label={t`Edit last odometer`}
+              onClick={() => {
+                setOdometerInput(lastOdometerKm?.toString() ?? '')
+                setIsEditingOdometer(true)
+              }}
+            >
+              <PenLine size={12} />
+              {t`Edit last odometer`}
+            </button>
+          ) : null
+        }
       />
       <DashboardStat
         icon={<Gauge size={17} />}
@@ -158,12 +217,12 @@ export function OverviewSummary({
                 <div className={`stat-detail${odometerOverLimit ? ' over-limit' : ''}`}>
                   <span className="stat-detail-label">{t`Since last tracked`}</span>
                   <strong className="stat-detail-value">
-                    {distanceSincePrevious !== null
-                      ? `${distanceSincePrevious.toLocaleString(locale)} / ${odometerLimitKm.toLocaleString(locale)} km`
-                      : latestOdometer &&
-                          previousTrackedOdometer &&
-                          latestOdometer.odometerKm < previousTrackedOdometer.odometerKm
-                        ? t`Latest reading is below the previous one`
+                    {distanceSinceLastTracked !== null
+                      ? `${distanceSinceLastTracked.toLocaleString(locale)} / ${odometerLimitKm.toLocaleString(locale)} km`
+                      : lastOdometerKm !== null &&
+                          latestTrackedOdometer &&
+                          lastOdometerKm < latestTrackedOdometer.odometerKm
+                        ? t`Last odometer is below the last tracked reading`
                         : t`Add another tracked reading to start km tracking`}
                   </strong>
                   {odometerOverLimit && <span className="stat-detail-status">{t`Over limit`}</span>}

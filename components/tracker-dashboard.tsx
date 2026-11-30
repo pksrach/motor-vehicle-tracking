@@ -19,6 +19,7 @@ import {
   getVehicleServiceHistory,
   removeMaintenance,
   saveMaintenance,
+  updateVehicleLastOdometer,
   updateVehicleMaintenanceLimits,
   updateVehicle,
 } from '@/app/actions/tracker'
@@ -94,7 +95,7 @@ export function TrackerDashboard({
     'Remark already exists': t`A remark with this name already exists.`,
     'Remark not found or access denied': t`Remark not found or access denied`,
   }
-  const [vehicles] = useState(initialVehicles)
+  const [vehicles, setVehicles] = useState(initialVehicles)
   const [selectedId, setSelectedId] = useState(initialVehicles[0]?.id ?? '')
   const [selectionReady, setSelectionReady] = useState(false)
   const [history, setHistory] = useState<VehicleHistoryState | null>(null)
@@ -156,7 +157,6 @@ export function TrackerDashboard({
   const records = useMemo(() => selectedHistory?.records ?? [], [selectedHistory])
   const totalVisits = selectedHistory?.summary.totalVisits ?? 0
   const totals = selectedHistory?.summary.totals ?? emptyTotals
-  const latestOdometer = selectedHistory?.summary.latestOdometer ?? null
   const historyLoading = Boolean(
     selectionReady &&
     selectedVehicleId &&
@@ -399,7 +399,12 @@ export function TrackerDashboard({
     setNoticeIsError(false)
     startTransition(async () => {
       try {
-        await saveMaintenance(values, recordId)
+        const lastOdometerKm = await saveMaintenance(values, recordId)
+        setVehicles((current) =>
+          current.map((vehicle) =>
+            vehicle.id === vehicleId ? { ...vehicle, lastOdometerKm } : vehicle,
+          ),
+        )
       } catch (error) {
         reportActionError(error)
         return
@@ -442,6 +447,25 @@ export function TrackerDashboard({
         reportActionError(error)
       }
     })
+  }
+
+  async function saveLastOdometer(value: number | null) {
+    if (!selected) return false
+    setNotice('')
+    setNoticeIsError(false)
+    try {
+      await updateVehicleLastOdometer(selected.id, { lastOdometerKm: value })
+      setVehicles((current) =>
+        current.map((vehicle) =>
+          vehicle.id === selected.id ? { ...vehicle, lastOdometerKm: value } : vehicle,
+        ),
+      )
+      setNotice(t`Vehicle details updated.`)
+      return true
+    } catch (error) {
+      reportActionError(error)
+      return false
+    }
   }
 
   function confirmPendingAction() {
@@ -507,13 +531,13 @@ export function TrackerDashboard({
               totalVisits={totalVisits}
               totals={totals}
               latestServiceDate={latest?.serviceDate}
-              latestOdometer={latestOdometer}
+              lastOdometerKm={selected?.lastOdometerKm ?? null}
               latestTrackedOdometer={selectedHistory?.summary.latestTrackedOdometer ?? null}
-              previousTrackedOdometer={selectedHistory?.summary.previousTrackedOdometer ?? null}
               odometerLimitKm={selected?.odometerLimitKm ?? null}
               oilAgeLimitMonths={selected?.oilAgeLimitMonths ?? null}
               currentTime={currentTime}
               onEditLimits={selected ? () => setDialog('limits') : undefined}
+              onSaveLastOdometer={selected ? saveLastOdometer : undefined}
             />
 
             <section className="content-grid">

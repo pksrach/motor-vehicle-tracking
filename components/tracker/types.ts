@@ -20,6 +20,7 @@ export type MaintenanceVehicle = {
   name: string
   plateNumber: string | null
   notes: string | null
+  lastOdometerKm: number | null
   odometerLimitKm: number | null
   oilAgeLimitMonths: number | null
 }

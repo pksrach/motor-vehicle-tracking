@@ -28,13 +28,16 @@ const vehicleMaintenanceLimitsSchema = z.object({
   odometerLimitKm: z.number().int().min(1).max(1_000_000_000).nullable(),
   oilAgeLimitMonths: z.number().int().min(1).max(1200).nullable(),
 })
+const vehicleLastOdometerSchema = z.object({
+  lastOdometerKm: z.number().int().min(0).max(2_147_483_647).nullable(),
+})
 const remarkNameSchema = z.string().trim().min(1).max(160)
 const remarkSearchSchema = z.string().trim().max(160)
 const recordSchema = z.object({
   vehicleId: z.string().min(1),
   serviceDate: z.string().min(1),
   timeZoneOffsetMinutes: z.number().int().min(-840).max(840),
-  odometerKm: z.number().int().nonnegative().optional(),
+  odometerKm: z.number().int().nonnegative().max(2_147_483_647).optional(),
   trackOdometer: z.boolean(),
   items: z
     .array(
@@ -59,9 +62,7 @@ const recordSchema = z.object({
 type ServiceHistorySummary = {
   totalVisits: number
   totals: { usd: number; khr: number }
-  latestOdometer: { odometerKm: number; serviceDate: string } | null
   latestTrackedOdometer: { odometerKm: number; serviceDate: string } | null
-  previousTrackedOdometer: { odometerKm: number; serviceDate: string } | null
 }
 type ProcessCacheEntry<T> = { value: T; expiresAt: number }
 
@@ -109,7 +110,7 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
   const cachedSummary = readProcessCache(serviceHistorySummaryCache, key)
   if (cachedSummary) return cachedSummary
 
-  const [[result], [latestOdometer], trackedOdometers] = await Promise.all([
+  const [[result], trackedOdometers] = await Promise.all([
     db
       .select({
         totalVisits: sql<number>`count(distinct ${maintenanceRecords.id})::int`,
@@ -132,59 +133,25 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
         and(
           eq(maintenanceRecords.vehicleId, vehicleId),
           eq(maintenanceRecords.userId, userId),
-          isNotNull(maintenanceRecords.odometerKm),
-        ),
-      )
-      .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
-      .limit(1),
-    db
-      .select({
-        id: maintenanceRecords.id,
-        odometerKm: maintenanceRecords.odometerKm,
-        serviceDate: maintenanceRecords.serviceDate,
-      })
-      .from(maintenanceRecords)
-      .where(
-        and(
-          eq(maintenanceRecords.vehicleId, vehicleId),
-          eq(maintenanceRecords.userId, userId),
           eq(maintenanceRecords.trackOdometer, true),
           isNotNull(maintenanceRecords.odometerKm),
         ),
       )
       .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
-      .limit(2),
+      .limit(1),
   ])
-  const [latestTrackedOdometer, earlierTrackedOdometer] = trackedOdometers
-  const previousTrackedOdometer =
-    latestOdometer?.id === latestTrackedOdometer?.id
-      ? earlierTrackedOdometer
-      : latestTrackedOdometer
+  const [latestTrackedOdometer] = trackedOdometers
   const summary = {
     totalVisits: result?.totalVisits ?? 0,
     totals: {
       usd: Number(result?.totalUsd ?? '0'),
       khr: Number(result?.totalKhr ?? '0'),
     },
-    latestOdometer:
-      latestOdometer && latestOdometer.odometerKm !== null
-        ? {
-            odometerKm: latestOdometer.odometerKm,
-            serviceDate: latestOdometer.serviceDate.toISOString(),
-          }
-        : null,
     latestTrackedOdometer:
       latestTrackedOdometer && latestTrackedOdometer.odometerKm !== null
         ? {
             odometerKm: latestTrackedOdometer.odometerKm,
             serviceDate: latestTrackedOdometer.serviceDate.toISOString(),
-          }
-        : null,
-    previousTrackedOdometer:
-      previousTrackedOdometer && previousTrackedOdometer.odometerKm !== null
-        ? {
-            odometerKm: previousTrackedOdometer.odometerKm,
-            serviceDate: previousTrackedOdometer.serviceDate.toISOString(),
           }
         : null,
   }
@@ -223,6 +190,18 @@ export async function updateVehicleMaintenanceLimits(id: string, input: unknown)
   const [updated] = await db
     .update(vehicles)
     .set(data)
+    .where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)))
+    .returning({ id: vehicles.id })
+  if (!updated) throw new Error('Vehicle not found or access denied')
+  revalidatePath('/')
+}
+
+export async function updateVehicleLastOdometer(id: string, input: unknown) {
+  const userId = await currentUserId()
+  const data = vehicleLastOdometerSchema.parse(input)
+  const [updated] = await db
+    .update(vehicles)
+    .set({ lastOdometerKm: data.lastOdometerKm, updatedAt: new Date() })
     .where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)))
     .returning({ id: vehicles.id })
   if (!updated) throw new Error('Vehicle not found or access denied')
@@ -479,7 +458,7 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
     .limit(1)
   if (!vehicle) throw new Error('Vehicle not found or access denied')
 
-  await db.transaction(async (tx) => {
+  const lastOdometerKm = await db.transaction(async (tx) => {
     let id = recordId
     if (recordId) {
       const [existing] = await tx
@@ -520,9 +499,32 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
         priceKhr: item.priceKhr.toFixed(6),
       })),
     )
+    if (data.odometerKm !== undefined) {
+      await tx
+        .update(vehicles)
+        .set({ lastOdometerKm: data.odometerKm, updatedAt: new Date() })
+        .where(
+          and(
+            eq(vehicles.id, data.vehicleId),
+            eq(vehicles.userId, userId),
+            or(
+              sql`${vehicles.lastOdometerKm} IS NULL`,
+              lt(vehicles.lastOdometerKm, data.odometerKm),
+            ),
+          ),
+        )
+    }
+    const [savedVehicle] = await tx
+      .select({ lastOdometerKm: vehicles.lastOdometerKm })
+      .from(vehicles)
+      .where(and(eq(vehicles.id, data.vehicleId), eq(vehicles.userId, userId)))
+      .limit(1)
+    if (!savedVehicle) throw new Error('Vehicle not found or access denied')
+    return savedVehicle.lastOdometerKm
   })
   invalidateServiceHistoryCache(userId)
   revalidatePath('/')
+  return lastOdometerKm
 }
 
 export async function removeMaintenance(recordId: string) {

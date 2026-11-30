@@ -4,6 +4,7 @@ export function DashboardStat({
   icon,
   label,
   value,
+  valueContent,
   valueTone,
   valueLabel,
   secondaryValue,
@@ -16,6 +17,7 @@ export function DashboardStat({
   icon: ReactNode
   label: string
   value: string
+  valueContent?: ReactNode
   valueTone?: 'usd' | 'khr' | 'violet' | 'amber'
   valueLabel?: string
   secondaryValue?: { label: string; value: string; tone?: 'usd' | 'khr' }
@@ -47,7 +49,9 @@ export function DashboardStat({
           </div>
         </div>
       ) : (
-        <strong className={`stat-value${valueTone ? ` ${valueTone}-price` : ''}`}>{value}</strong>
+        (valueContent ?? (
+          <strong className={`stat-value${valueTone ? ` ${valueTone}-price` : ''}`}>{value}</strong>
+        ))
       )}
       <span className="stat-note">{note}</span>
       {details}

@@ -13,6 +13,7 @@ export default async function Home() {
       name: vehicles.name,
       plateNumber: vehicles.plateNumber,
       notes: vehicles.notes,
+      lastOdometerKm: vehicles.lastOdometerKm,
       odometerLimitKm: vehicles.odometerLimitKm,
       oilAgeLimitMonths: vehicles.oilAgeLimitMonths,
     })
