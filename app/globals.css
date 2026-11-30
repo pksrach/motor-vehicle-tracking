@@ -1537,7 +1537,7 @@ body {
 }
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .modal-actions {
@@ -2022,6 +2022,9 @@ body {
 @media (max-width: 600px) {
   .main {
     padding: 0 16px 35px;
+  }
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
     position: fixed;
