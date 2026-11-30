@@ -449,6 +449,42 @@ export function TrackerDashboard({
     })
   }
 
+  function deleteServiceRecord(recordId: string) {
+    const vehicleId = selectedVehicleId
+    if (!vehicleId) return
+
+    const historyCount = Math.max(serviceHistoryPageSize, selectedHistory?.records.length ?? 0)
+    setNotice('')
+    setNoticeIsError(false)
+    startTransition(async () => {
+      try {
+        await removeMaintenance(recordId)
+      } catch (error) {
+        reportActionError(error)
+        return
+      }
+
+      clearHistoryCache()
+      setNotice(t`Service visit deleted.`)
+      setNoticeIsError(false)
+      setRefreshingHistoryFor(vehicleId)
+      setHistoryLoadErrorFor((current) => (current === vehicleId ? null : current))
+
+      try {
+        const refreshedHistory = await fetchHistoryThroughCount(vehicleId, historyCount)
+        setHistory((current) =>
+          current && current.vehicleId !== vehicleId ? current : { vehicleId, ...refreshedHistory },
+        )
+        writeCachedHistoryProgress(vehicleId, refreshedHistory)
+        setHistoryLoadErrorFor((current) => (current === vehicleId ? null : current))
+      } catch {
+        setHistoryLoadErrorFor(vehicleId)
+      } finally {
+        setRefreshingHistoryFor((current) => (current === vehicleId ? null : current))
+      }
+    })
+  }
+
   async function saveLastOdometer(value: number | null) {
     if (!selected) return false
     setNotice('')
@@ -472,8 +508,7 @@ export function TrackerDashboard({
     if (!confirmation) return
     const target = confirmation
     setConfirmation(null)
-    if (target.type === 'record')
-      run(() => removeMaintenance(target.recordId), t`Service visit deleted.`)
+    if (target.type === 'record') deleteServiceRecord(target.recordId)
     else run(() => deleteVehicle(target.vehicleId), t`Vehicle removed.`)
   }
 

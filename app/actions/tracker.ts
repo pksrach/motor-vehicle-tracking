@@ -545,9 +545,20 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
 
 export async function removeMaintenance(recordId: string) {
   const userId = await currentUserId()
-  await db
-    .delete(maintenanceRecords)
-    .where(and(eq(maintenanceRecords.id, recordId), eq(maintenanceRecords.userId, userId)))
+  await db.transaction(async (tx) => {
+    const [record] = await tx
+      .select({ id: maintenanceRecords.id })
+      .from(maintenanceRecords)
+      .where(and(eq(maintenanceRecords.id, recordId), eq(maintenanceRecords.userId, userId)))
+      .limit(1)
+    if (!record) throw new Error('Record not found or access denied')
+    await tx.delete(maintenanceItems).where(eq(maintenanceItems.maintenanceRecordId, recordId))
+    const [deleted] = await tx
+      .delete(maintenanceRecords)
+      .where(and(eq(maintenanceRecords.id, recordId), eq(maintenanceRecords.userId, userId)))
+      .returning({ id: maintenanceRecords.id })
+    if (!deleted) throw new Error('Record not found or access denied')
+  })
   invalidateServiceHistoryCache(userId)
   revalidatePath('/')
 }
