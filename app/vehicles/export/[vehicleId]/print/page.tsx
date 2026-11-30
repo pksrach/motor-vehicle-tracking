@@ -55,7 +55,11 @@ export default async function PrintReport({ params }: { params: Promise<{ vehicl
   const totals = maintenanceTotals(entries)
   return (
     <PrintReportView
-      vehicle={{ name: vehicle.name, plateNumber: vehicle.plateNumber }}
+      vehicle={{
+        name: vehicle.name,
+        plateNumber: vehicle.plateNumber,
+        lastOdometerKm: vehicle.lastOdometerKm,
+      }}
       owner={user.name || user.email || ''}
       exportedAt={formatReportDate(new Date(), locale)}
       entries={reportEntries}

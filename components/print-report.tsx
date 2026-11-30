@@ -25,7 +25,7 @@ export function PrintReport({
   totals,
   initialLocale,
 }: {
-  vehicle: { name: string; plateNumber: string | null }
+  vehicle: { name: string; plateNumber: string | null; lastOdometerKm: number | null }
   owner: string
   exportedAt: string
   entries: ReportEntry[]
@@ -77,6 +77,14 @@ export function PrintReport({
           <div>
             <span>{t`VEHICLE`}</span>
             <strong>{vehicle.name}</strong>
+          </div>
+          <div>
+            <span>{t`LAST ODOMETER`}</span>
+            <strong>
+              {vehicle.lastOdometerKm !== null
+                ? `${vehicle.lastOdometerKm.toLocaleString(locale)} km`
+                : '—'}
+            </strong>
           </div>
           <div>
             <span>{t`PLATE NUMBER`}</span>

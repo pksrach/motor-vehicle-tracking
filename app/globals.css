@@ -1927,7 +1927,7 @@ body {
 }
 .print-meta {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   margin: 30px 0 26px;
   padding: 17px 0;
