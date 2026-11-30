@@ -2581,6 +2581,16 @@ html {
   }
 }
 
+@media (display-mode: standalone) and (max-width: 600px) {
+  body {
+    padding-top: calc(env(safe-area-inset-top) + 12px);
+  }
+
+  .topbar {
+    top: calc(env(safe-area-inset-top) + 12px);
+  }
+}
+
 @media (max-width: 600px) {
   input:not([type='checkbox']):not([type='radio']),
   textarea {
