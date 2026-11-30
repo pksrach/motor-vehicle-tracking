@@ -209,21 +209,21 @@ export function ServiceDialog({
   const [draftPriceUsd, setDraftPriceUsd] = useState('0')
   const [draftPriceKhr, setDraftPriceKhr] = useState('0')
   const [isAddingItem, setIsAddingItem] = useState(initial === null)
-  const draftInputSelection = useRef(new WeakMap<HTMLInputElement, boolean>())
+  const priceInputSelection = useRef(new WeakMap<HTMLInputElement, boolean>())
   const selectEditedRemark = useCallback((remark: string) => {
     setEditingItem((current) => (current ? { ...current, remark } : current))
   }, [])
   const subtotalUsd = items.reduce((sum, item) => sum + Number(item.priceUsd || 0), 0)
   const subtotalKhr = items.reduce((sum, item) => sum + Number(item.priceKhr || 0), 0)
 
-  function toggleDraftInputSelection(input: HTMLInputElement) {
-    const isSelected = draftInputSelection.current.get(input) ?? false
+  function togglePriceInputSelection(input: HTMLInputElement) {
+    const isSelected = priceInputSelection.current.get(input) ?? false
     if (isSelected) {
       input.setSelectionRange(input.value.length, input.value.length)
     } else {
       input.select()
     }
-    draftInputSelection.current.set(input, !isSelected)
+    priceInputSelection.current.set(input, !isSelected)
   }
 
   function addItem() {
@@ -390,9 +390,10 @@ export function ServiceDialog({
                   inputMode="decimal"
                   maxLength={31}
                   value={draftPriceUsd}
-                  onBlur={(event) => draftInputSelection.current.delete(event.currentTarget)}
-                  onClick={(event) => toggleDraftInputSelection(event.currentTarget)}
+                  onBlur={(event) => priceInputSelection.current.delete(event.currentTarget)}
+                  onClick={(event) => togglePriceInputSelection(event.currentTarget)}
                   onChange={(event) => {
+                    priceInputSelection.current.delete(event.currentTarget)
                     const value = limitDecimalInput(event.target.value)
                     if (value !== null) setDraftPriceUsd(value)
                   }}
@@ -405,9 +406,10 @@ export function ServiceDialog({
                   inputMode="decimal"
                   maxLength={31}
                   value={draftPriceKhr}
-                  onBlur={(event) => draftInputSelection.current.delete(event.currentTarget)}
-                  onClick={(event) => toggleDraftInputSelection(event.currentTarget)}
+                  onBlur={(event) => priceInputSelection.current.delete(event.currentTarget)}
+                  onClick={(event) => togglePriceInputSelection(event.currentTarget)}
                   onChange={(event) => {
+                    priceInputSelection.current.delete(event.currentTarget)
                     const value = limitDecimalInput(event.target.value)
                     if (value !== null) setDraftPriceKhr(value)
                   }}
@@ -431,6 +433,12 @@ export function ServiceDialog({
           )}
           <div className="line-items-table-wrap">
             <table className="line-items-table">
+              <colgroup>
+                <col className="line-items-remark-column" />
+                <col className="line-items-price-column" />
+                <col className="line-items-price-column" />
+                <col className="line-items-actions-column" />
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">{t`Remark`}</th>
@@ -468,7 +476,12 @@ export function ServiceDialog({
                               inputMode="decimal"
                               maxLength={31}
                               value={editingItem.priceUsd}
+                              onBlur={(event) =>
+                                priceInputSelection.current.delete(event.currentTarget)
+                              }
+                              onClick={(event) => togglePriceInputSelection(event.currentTarget)}
                               onChange={(event) => {
+                                priceInputSelection.current.delete(event.currentTarget)
                                 const value = limitDecimalInput(event.target.value)
                                 if (value !== null)
                                   setEditingItem({ ...editingItem, priceUsd: value })
@@ -482,7 +495,12 @@ export function ServiceDialog({
                               inputMode="decimal"
                               maxLength={31}
                               value={editingItem.priceKhr}
+                              onBlur={(event) =>
+                                priceInputSelection.current.delete(event.currentTarget)
+                              }
+                              onClick={(event) => togglePriceInputSelection(event.currentTarget)}
                               onChange={(event) => {
+                                priceInputSelection.current.delete(event.currentTarget)
                                 const value = limitDecimalInput(event.target.value)
                                 if (value !== null)
                                   setEditingItem({ ...editingItem, priceKhr: value })

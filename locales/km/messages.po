@@ -20,7 +20,7 @@ msgstr "សួស្តី {name}"
 msgid "{count}d ago"
 msgstr "កន្លងទៅ {count} ថ្ងៃ"
 
-#: components/tracker/maintenance-dialogs.tsx:497
+#: components/tracker/maintenance-dialogs.tsx:515
 msgid "Save line item"
 msgstr "រក្សាទុកធាតុ"
 
@@ -151,7 +151,7 @@ msgstr "កែសម្រួលកំណត់ត្រាថែទាំ"
 msgid "GET STARTED"
 msgstr "ចាប់ផ្ដើម"
 
-#: components/tracker/maintenance-dialogs.tsx:545
+#: components/tracker/maintenance-dialogs.tsx:563
 msgid "Remove line item"
 msgstr "លុបធាតុនេះ"
 
@@ -167,7 +167,7 @@ msgstr "តាមដានរាល់ដំណើរ និងការថែ�
 msgid "MONTHS"
 msgstr "ខែ"
 
-#: components/tracker/maintenance-dialogs.tsx:440
+#: components/tracker/maintenance-dialogs.tsx:448
 msgid "Actions"
 msgstr "សកម្មភាព"
 
@@ -238,9 +238,9 @@ msgstr "ពាក្យសម្ងាត់របស់អ្នក"
 #: components/print-report.tsx:108
 #: components/print-report.tsx:109
 #: components/tracker/maintenance-dialogs.tsx:387
-#: components/tracker/maintenance-dialogs.tsx:402
-#: components/tracker/maintenance-dialogs.tsx:437
-#: components/tracker/maintenance-dialogs.tsx:438
+#: components/tracker/maintenance-dialogs.tsx:403
+#: components/tracker/maintenance-dialogs.tsx:445
+#: components/tracker/maintenance-dialogs.tsx:446
 msgid "Price"
 msgstr "តម្លៃ"
 
@@ -261,7 +261,7 @@ msgstr "តើអ្នកប្រាកដថាចង់ចាកចេញម
 msgid "Email address"
 msgstr "អាសយដ្ឋានអ៊ីមែល"
 
-#: components/tracker/maintenance-dialogs.tsx:481
+#: components/tracker/maintenance-dialogs.tsx:494
 msgid "Price KHR"
 msgstr "តម្លៃរៀល"
 
@@ -417,7 +417,7 @@ msgstr "បង្ហាញជួរឈរទាំងអស់"
 msgid "Create your account"
 msgstr "បង្កើតគណនីរបស់អ្នក"
 
-#: components/tracker/maintenance-dialogs.tsx:637
+#: components/tracker/maintenance-dialogs.tsx:655
 msgid "Close dialog"
 msgstr "បិទប្រអប់"
 
@@ -448,7 +448,7 @@ msgstr "ដង"
 #: components/tracker/maintenance-dialogs.tsx:92
 #: components/tracker/maintenance-dialogs.tsx:164
 #: components/tracker/maintenance-dialogs.tsx:367
-#: components/tracker/maintenance-dialogs.tsx:569
+#: components/tracker/maintenance-dialogs.tsx:587
 #: components/tracker/overview-summary.tsx:151
 #: components/tracker/remark-management.tsx:189
 #: components/ui/confirm-dialog.tsx:53
@@ -539,7 +539,7 @@ msgid "Start your service history"
 msgstr "ចាប់ផ្ដើមប្រវត្តិថែទាំរបស់អ្នក"
 
 #: components/print-report.tsx:138
-#: components/tracker/maintenance-dialogs.tsx:562
+#: components/tracker/maintenance-dialogs.tsx:580
 msgid "VISIT SUBTOTAL"
 msgstr "សរុបការថែទាំ"
 
@@ -611,7 +611,7 @@ msgstr "ស្លាកលេខ"
 msgid "Maintenance report"
 msgstr "របាយការណ៍ថែទាំ"
 
-#: components/tracker/maintenance-dialogs.tsx:582
+#: components/tracker/maintenance-dialogs.tsx:600
 msgid "Remove line item?"
 msgstr "លុបធាតុនេះឬ?"
 
@@ -686,7 +686,7 @@ msgstr "រចនាឡើងដោយគិតពីភាពឯកជន។ �
 msgid "Add remark"
 msgstr "បន្ថែមកំណត់សម្គាល់"
 
-#: components/tracker/maintenance-dialogs.tsx:583
+#: components/tracker/maintenance-dialogs.tsx:601
 msgid "This removes the line item from this service visit."
 msgstr "ធាតុនេះនឹងត្រូវបានដកចេញពីការថែទាំនេះ។"
 
@@ -718,7 +718,7 @@ msgstr "ការថែទាំ"
 msgid "Unable to sign in right now. Please try again."
 msgstr "មិនអាចចូលបានទេនៅពេលនេះ។ សូមព្យាយាមម្តងទៀត។"
 
-#: components/tracker/maintenance-dialogs.tsx:448
+#: components/tracker/maintenance-dialogs.tsx:456
 msgid "No work or parts added yet"
 msgstr "មិនទាន់មានការងារ ឬគ្រឿងបន្លាស់បន្ថែមនៅឡើយទេ"
 
@@ -786,7 +786,7 @@ msgid "you@example.com"
 msgstr "you@example.com"
 
 #: components/tracker/maintenance-dialogs.tsx:370
-#: components/tracker/maintenance-dialogs.tsx:428
+#: components/tracker/maintenance-dialogs.tsx:430
 msgid "Add item"
 msgstr "បន្ថែមធាតុ"
 
@@ -929,7 +929,7 @@ msgstr "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត�
 msgid "Remark not found or access denied"
 msgstr "រកមិនឃើញកំណត់សម្គាល់ ឬមិនមានសិទ្ធិចូលប្រើ"
 
-#: components/tracker/maintenance-dialogs.tsx:467
+#: components/tracker/maintenance-dialogs.tsx:475
 msgid "Price USD"
 msgstr "តម្លៃដុល្លារ"
 
@@ -957,7 +957,7 @@ msgstr "ព័ត៌មានទាំងអស់"
 msgid "Since last tracked"
 msgstr "ចាប់តាំងពីការតាមដានចុងក្រោយ"
 
-#: components/tracker/maintenance-dialogs.tsx:529
+#: components/tracker/maintenance-dialogs.tsx:547
 msgid "Edit line item"
 msgstr "កែសម្រួលធាតុ"
 
@@ -1006,7 +1006,7 @@ msgstr "កំណត់ត្រាថែទាំរបស់អ្នកនឹ
 msgid "No matching service items"
 msgstr "រកមិនឃើញធាតុថែទាំដែលត្រូវគ្នាទេ"
 
-#: components/tracker/maintenance-dialogs.tsx:584
+#: components/tracker/maintenance-dialogs.tsx:602
 msgid "Remove item"
 msgstr "លុបធាតុ"
 
@@ -1053,8 +1053,8 @@ msgstr "ទើបប្រើ Motive មែនទេ?"
 
 #: components/tracker/maintenance-dialogs.tsx:378
 #: components/tracker/maintenance-dialogs.tsx:380
-#: components/tracker/maintenance-dialogs.tsx:436
-#: components/tracker/maintenance-dialogs.tsx:458
+#: components/tracker/maintenance-dialogs.tsx:444
+#: components/tracker/maintenance-dialogs.tsx:466
 msgid "Remark"
 msgstr "សេចក្ដីពិពណ៌នា"
 
@@ -1063,7 +1063,7 @@ msgstr "សេចក្ដីពិពណ៌នា"
 msgid "Vehicle details updated."
 msgstr "បានធ្វើបច្ចុប្បន្នភាពព័ត៌មានយានយន្ត។"
 
-#: components/tracker/maintenance-dialogs.tsx:511
+#: components/tracker/maintenance-dialogs.tsx:529
 msgid "Cancel line item edit"
 msgstr "បោះបង់ការកែសម្រួលធាតុ"
 
@@ -1088,7 +1088,7 @@ msgid "Save vehicle"
 msgstr "រក្សាទុកយានយន្ត"
 
 #: components/tracker/maintenance-dialogs.tsx:95
-#: components/tracker/maintenance-dialogs.tsx:575
+#: components/tracker/maintenance-dialogs.tsx:593
 #: components/tracker/overview-summary.tsx:146
 #: components/tracker/remark-management.tsx:175
 msgid "Save changes"
@@ -1123,6 +1123,6 @@ msgstr "កំពុងផ្ទុកប្រវត្តិថែទាំ...
 msgid "Remove {vehicleName} and all its service history?"
 msgstr "ដក {vehicleName} និងប្រវត្តិថែទាំទាំងអស់ចេញឬ?"
 
-#: components/tracker/maintenance-dialogs.tsx:575
+#: components/tracker/maintenance-dialogs.tsx:593
 msgid "Save service"
 msgstr "រក្សាទុកការថែទាំ"
