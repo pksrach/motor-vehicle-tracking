@@ -2572,15 +2572,18 @@ html {
     padding-top: env(safe-area-inset-top);
   }
 
+  .topbar {
+    top: env(safe-area-inset-top);
+  }
+
   .main {
     padding-bottom: calc(50px + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 600px) {
-  .search-field input,
-  .form-label input,
-  .form-label textarea {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea {
     font-size: 16px;
   }
 }
