@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       title: 'Motive',
-      statusBarStyle: 'black-translucent',
+      statusBarStyle: 'black',
     },
   }
 }
