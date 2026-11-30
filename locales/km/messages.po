@@ -56,8 +56,8 @@ msgstr "បង្កើតគណនី"
 msgid "Remembered."
 msgstr "ត្រូវបានចងចាំ។"
 
-#: components/tracker/remark-management.tsx:22
-#: components/tracker/remark-management.tsx:157
+#: components/tracker/remark-management.tsx:23
+#: components/tracker/remark-management.tsx:158
 msgid "Remark name"
 msgstr "ឈ្មោះកំណត់សម្គាល់"
 
@@ -85,7 +85,7 @@ msgstr "បង្កើតគណនី"
 msgid "Garage"
 msgstr "យានដ្ឋាន"
 
-#: components/tracker/remark-management.tsx:91
+#: components/tracker/remark-management.tsx:92
 msgid "Remark updated."
 msgstr "បានធ្វើបច្ចុប្បន្នភាពកំណត់សម្គាល់។"
 
@@ -107,12 +107,11 @@ msgstr "បានលុបកំណត់ត្រាថែទាំ។"
 
 #: components/tracker/dashboard-header.tsx:24
 #: components/tracker/dashboard-sidebar.tsx:96
-#: components/tracker/remark-management.tsx:149
+#: components/tracker/remark-management.tsx:150
 msgid "Remarks"
 msgstr "កំណត់សម្គាល់"
 
-#: components/tracker/remark-management.tsx:173
-#: components/tracker/remark-management.tsx:367
+#: components/tracker/remark-management.tsx:174
 msgid "Adding..."
 msgstr "កំពុងបន្ថែម..."
 
@@ -193,8 +192,8 @@ msgstr "ឧ. 5,000"
 msgid "LAST ODOMETER"
 msgstr "ចម្ងាយលើម៉ែត្រចុងក្រោយ"
 
-#: components/tracker/remark-management.tsx:58
-#: components/tracker/remark-management.tsx:283
+#: components/tracker/remark-management.tsx:59
+#: components/tracker/remark-management.tsx:341
 msgid "Could not load remarks. Please try again."
 msgstr "មិនអាចផ្ទុកកំណត់សម្គាល់បានទេ។ សូមព្យាយាមម្ដងទៀត។"
 
@@ -202,7 +201,7 @@ msgstr "មិនអាចផ្ទុកកំណត់សម្គាល់ប
 msgid "Service date"
 msgstr "កាលបរិច្ឆេទថែទាំ"
 
-#: components/tracker/remark-management.tsx:153
+#: components/tracker/remark-management.tsx:154
 msgid "Create unique remarks here to use them when logging service work. Deleting a remark keeps its saved text in existing maintenance records."
 msgstr "បង្កើតកំណត់សម្គាល់ដែលមានឈ្មោះមិនស្ទួន ដើម្បីប្រើពេលកត់ត្រាការងារថែទាំ។ ការលុបកំណត់សម្គាល់នឹងរក្សាទុកអត្ថបទរបស់វាក្នុងប្រវត្តិថែទាំដែលមានស្រាប់។"
 
@@ -277,7 +276,7 @@ msgstr "រាល់ចម្ងាយ។"
 msgid "Delete service visit?"
 msgstr "លុបកំណត់ត្រាថែទាំនេះឬ?"
 
-#: components/tracker/remark-management.tsx:130
+#: components/tracker/remark-management.tsx:131
 msgid "Remark deleted."
 msgstr "បានលុបកំណត់សម្គាល់។"
 
@@ -450,7 +449,7 @@ msgstr "ដង"
 #: components/tracker/maintenance-dialogs.tsx:367
 #: components/tracker/maintenance-dialogs.tsx:587
 #: components/tracker/overview-summary.tsx:151
-#: components/tracker/remark-management.tsx:189
+#: components/tracker/remark-management.tsx:190
 #: components/ui/confirm-dialog.tsx:53
 msgid "Cancel"
 msgstr "បោះបង់"
@@ -559,7 +558,7 @@ msgstr "កាលបរិច្ឆេទនាំចេញ"
 msgid "YOUR GARAGE STARTS HERE"
 msgstr "យានដ្ឋានរបស់អ្នកចាប់ផ្ដើមនៅទីនេះ"
 
-#: components/tracker/remark-management.tsx:93
+#: components/tracker/remark-management.tsx:94
 msgid "Remark added."
 msgstr "បានបន្ថែមកំណត់សម្គាល់។"
 
@@ -591,11 +590,11 @@ msgstr "ព្រឹក"
 msgid "CURRENT VEHICLE"
 msgstr "យានយន្តបច្ចុប្បន្ន"
 
-#: components/tracker/remark-management.tsx:207
+#: components/tracker/remark-management.tsx:208
 msgid "Search remarks"
 msgstr "ស្វែងរកកំណត់សម្គាល់"
 
-#: components/tracker/remark-management.tsx:351
+#: components/tracker/remark-management.tsx:476
 msgid "Searching remarks..."
 msgstr "កំពុងស្វែងរកកំណត់សម្គាល់..."
 
@@ -615,7 +614,7 @@ msgstr "របាយការណ៍ថែទាំ"
 msgid "Remove line item?"
 msgstr "លុបធាតុនេះឬ?"
 
-#: components/tracker/remark-management.tsx:235
+#: components/tracker/remark-management.tsx:236
 msgid "No remarks yet. Add one above."
 msgstr "មិនទាន់មានកំណត់សម្គាល់ទេ។ បន្ថែមមួយខាងលើ។"
 
@@ -681,8 +680,8 @@ msgstr "លុបការថែទាំនេះ និងធាតុទា�
 msgid "Private by design. Your records belong to your account."
 msgstr "រចនាឡើងដោយគិតពីភាពឯកជន។ កំណត់ត្រារបស់អ្នកជាកម្មសិទ្ធិគណនីរបស់អ្នក។"
 
-#: components/tracker/remark-management.tsx:176
-#: components/tracker/remark-management.tsx:367
+#: components/tracker/remark-management.tsx:177
+#: components/tracker/remark-management.tsx:517
 msgid "Add remark"
 msgstr "បន្ថែមកំណត់សម្គាល់"
 
@@ -709,6 +708,10 @@ msgstr "រកមិនឃើញកំណត់ត្រា ឬអ្នកម�
 #: components/tracker/service-history-section.tsx:250
 msgid "LATEST"
 msgstr "ចុងក្រោយ"
+
+#: components/tracker/remark-management.tsx:437
+msgid "Clear remark"
+msgstr "សម្អាតកំណត់សម្គាល់"
 
 #: components/tracker/service-history-section.tsx:248
 msgid "Service visit"
@@ -768,11 +771,11 @@ msgstr "រសៀល"
 msgid "Sign out?"
 msgstr "ចាកចេញ?"
 
-#: components/tracker/remark-management.tsx:148
+#: components/tracker/remark-management.tsx:149
 msgid "REUSABLE SERVICE NAMES"
 msgstr "ឈ្មោះសេវាកម្មដែលអាចប្រើឡើងវិញ"
 
-#: components/tracker/remark-management.tsx:164
+#: components/tracker/remark-management.tsx:165
 msgid "e.g. Change engine oil"
 msgstr "ឧ. ប្ដូរប្រេងម៉ាស៊ីន"
 
@@ -834,9 +837,8 @@ msgstr "និងត្រូវបានការពារក្នុងគណ
 msgid "An account with this email already exists."
 msgstr "មានគណនីដែលប្រើអ៊ីមែលនេះរួចហើយ។"
 
-#: components/tracker/remark-management.tsx:105
-#: components/tracker/remark-management.tsx:137
-#: components/tracker/remark-management.tsx:326
+#: components/tracker/remark-management.tsx:106
+#: components/tracker/remark-management.tsx:138
 msgid "Could not save remark. Please try again."
 msgstr "មិនអាចរក្សាទុកកំណត់សម្គាល់បានទេ។ សូមព្យាយាមម្ដងទៀត។"
 
@@ -844,7 +846,7 @@ msgstr "មិនអាចរក្សាទុកកំណត់សម្គា
 msgid "TOTAL SPENT"
 msgstr "ចំណាយសរុប"
 
-#: components/tracker/remark-management.tsx:220
+#: components/tracker/remark-management.tsx:221
 msgid "Loading remarks..."
 msgstr "កំពុងផ្ទុកកំណត់សម្គាល់..."
 
@@ -860,7 +862,7 @@ msgstr "មិនទាន់មានកាលបរិច្ឆេទអាន
 msgid "Workspace"
 msgstr "កន្លែងធ្វើការ"
 
-#: components/tracker/remark-management.tsx:356
+#: components/tracker/remark-management.tsx:504
 msgid "No remarks yet. Type a name to create one."
 msgstr "មិនទាន់មានកំណត់សម្គាល់ទេ។ វាយឈ្មោះដើម្បីបង្កើតថ្មី។"
 
@@ -888,12 +890,12 @@ msgstr "ឈ្មោះរបស់អ្នក"
 msgid "Work & parts"
 msgstr "ការងារ និងគ្រឿងបន្លាស់"
 
-#: components/tracker/remark-management.tsx:235
-#: components/tracker/remark-management.tsx:355
+#: components/tracker/remark-management.tsx:236
+#: components/tracker/remark-management.tsx:503
 msgid "No matching remarks."
 msgstr "រកមិនឃើញកំណត់សម្គាល់ដែលត្រូវគ្នាទេ។"
 
-#: components/tracker/remark-management.tsx:208
+#: components/tracker/remark-management.tsx:209
 msgid "Filter remarks by name"
 msgstr "ត្រងកំណត់សម្គាល់តាមឈ្មោះ"
 
@@ -925,7 +927,7 @@ msgid "That email and password combination wasn’t recognized."
 msgstr "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។"
 
 #: components/tracker-dashboard.tsx:96
-#: components/tracker/remark-management.tsx:135
+#: components/tracker/remark-management.tsx:136
 msgid "Remark not found or access denied"
 msgstr "រកមិនឃើញកំណត់សម្គាល់ ឬមិនមានសិទ្ធិចូលប្រើ"
 
@@ -944,8 +946,7 @@ msgid "{0, plural, one {# month} other {# months}} {1, plural, one {# day} other
 msgstr "{0} ខែ {1} ថ្ងៃ"
 
 #: components/tracker-dashboard.tsx:95
-#: components/tracker/remark-management.tsx:103
-#: components/tracker/remark-management.tsx:324
+#: components/tracker/remark-management.tsx:104
 msgid "A remark with this name already exists."
 msgstr "មានកំណត់សម្គាល់ឈ្មោះនេះរួចហើយ។"
 
@@ -1079,7 +1080,7 @@ msgstr "បន្ថែមយានយន្ត"
 msgid "Track odometer"
 msgstr "តាមដានម៉ែត្រចម្ងាយ"
 
-#: components/tracker/remark-management.tsx:172
+#: components/tracker/remark-management.tsx:173
 msgid "Saving..."
 msgstr "កំពុងរក្សាទុក..."
 
@@ -1090,7 +1091,7 @@ msgstr "រក្សាទុកយានយន្ត"
 #: components/tracker/maintenance-dialogs.tsx:95
 #: components/tracker/maintenance-dialogs.tsx:593
 #: components/tracker/overview-summary.tsx:146
-#: components/tracker/remark-management.tsx:175
+#: components/tracker/remark-management.tsx:176
 msgid "Save changes"
 msgstr "រក្សាទុកការកែប្រែ"
 

@@ -432,24 +432,9 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
     .slice(0, 10)
   if (Number.isNaN(date.getTime()) || data.serviceDate > clientToday)
     throw new Error('Invalid service date')
-  const requestedRemarks = [...new Set(data.items.map((item) => item.remark.toLowerCase()))]
-  const ownedRemarks = await db
-    .select({ id: maintenanceRemarks.id, name: maintenanceRemarks.name })
-    .from(maintenanceRemarks)
-    .where(
-      and(
-        eq(maintenanceRemarks.userId, userId),
-        inArray(sql`lower(${maintenanceRemarks.name})`, requestedRemarks),
-      ),
-    )
-  const canonicalRemarkNames = new Map(
-    ownedRemarks.map((remark) => [remark.name.toLowerCase(), remark]),
-  )
-  const items = data.items.map((item) => {
-    const remark = canonicalRemarkNames.get(item.remark.toLowerCase())
-    if (!remark) throw new Error('Remark not found or access denied')
-    return { ...item, remarkId: remark.id, remark: remark.name }
-  })
+  const requestedRemarks = [
+    ...new Map(data.items.map((item) => [item.remark.toLowerCase(), item.remark])),
+  ]
 
   const [vehicle] = await db
     .select({ id: vehicles.id })
@@ -459,6 +444,37 @@ export async function saveMaintenance(input: unknown, recordId?: string) {
   if (!vehicle) throw new Error('Vehicle not found or access denied')
 
   const lastOdometerKm = await db.transaction(async (tx) => {
+    await tx
+      .insert(maintenanceRemarks)
+      .values(
+        requestedRemarks.map(([, name]) => ({
+          id: randomUUID(),
+          userId,
+          name,
+        })),
+      )
+      .onConflictDoNothing()
+    const ownedRemarks = await tx
+      .select({ id: maintenanceRemarks.id, name: maintenanceRemarks.name })
+      .from(maintenanceRemarks)
+      .where(
+        and(
+          eq(maintenanceRemarks.userId, userId),
+          inArray(
+            sql`lower(${maintenanceRemarks.name})`,
+            requestedRemarks.map(([normalizedName]) => normalizedName),
+          ),
+        ),
+      )
+    const canonicalRemarkNames = new Map(
+      ownedRemarks.map((remark) => [remark.name.toLowerCase(), remark]),
+    )
+    const items = data.items.map((item) => {
+      const remark = canonicalRemarkNames.get(item.remark.toLowerCase())
+      if (!remark) throw new Error('Remark not found or access denied')
+      return { ...item, remarkId: remark.id, remark: remark.name }
+    })
+
     let id = recordId
     if (recordId) {
       const [existing] = await tx

@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useLingui } from '@lingui/react/macro'
-import { CirclePlus, Pencil, Search } from 'lucide-react'
+import { ChevronDown, CirclePlus, Pencil, Search, X } from 'lucide-react'
 import {
   createMaintenanceRemark,
   deleteMaintenanceRemark,
@@ -254,15 +255,72 @@ export function RemarkPicker({
 }) {
   const { t } = useLingui()
   const listId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [menuPosition, setMenuPosition] = useState<{
+    top: number | undefined
+    bottom: number | undefined
+    left: number
+    width: number
+    maxHeight: number
+  } | null>(null)
   const [query, setQuery] = useState(value)
   const [options, setOptions] = useState<RemarkOption[]>([])
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [creating, setCreating] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const normalizedQuery = query.trim()
   const exactMatch = options.find(
     (option) => option.name.toLowerCase() === normalizedQuery.toLowerCase(),
   )
+  const updateMenuPosition = useCallback(() => {
+    const bounds = inputRef.current?.getBoundingClientRect()
+    if (!bounds) return
+
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+    const width = Math.min(Math.max(bounds.width, 260), Math.max(0, viewportWidth - 16))
+    const left = Math.max(8, Math.min(bounds.left, viewportWidth - width - 8))
+    const spaceBelow = viewportHeight - bounds.bottom - 8
+    const spaceAbove = bounds.top - 8
+    const opensAbove = spaceBelow < 240 && spaceAbove > spaceBelow
+    const availableSpace = opensAbove ? spaceAbove : spaceBelow
+    const maxHeight = Math.max(80, Math.min(360, availableSpace - 8))
+    const top = opensAbove ? undefined : bounds.bottom + 5
+    const bottom = opensAbove ? viewportHeight - bounds.top + 5 : undefined
+
+    setMenuPosition((current) =>
+      current &&
+      current.top === top &&
+      current.bottom === bottom &&
+      current.left === left &&
+      current.width === width &&
+      current.maxHeight === maxHeight
+        ? current
+        : { top, bottom, left, width, maxHeight },
+    )
+  }, [])
+
+  const openMenu = useCallback(() => {
+    updateMenuPosition()
+    setIsOpen(true)
+  }, [updateMenuPosition])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const reposition = () => updateMenuPosition()
+    window.addEventListener('resize', reposition)
+    window.addEventListener('scroll', reposition, true)
+    return () => {
+      window.removeEventListener('resize', reposition)
+      window.removeEventListener('scroll', reposition, true)
+    }
+  }, [isOpen, updateMenuPosition])
+
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return
+    document.getElementById(`${listId}-option-${activeIndex}`)?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex, isOpen, listId])
 
   useEffect(() => {
     let cancelled = false
@@ -302,77 +360,172 @@ export function RemarkPicker({
     setQuery(nextValue)
     setLoading(true)
     setError('')
+    setActiveIndex(-1)
     const matchingOption = options.find(
       (option) => option.name.toLowerCase() === nextValue.trim().toLowerCase(),
     )
     onSelect(matchingOption?.name ?? '')
   }
 
-  async function addRemark() {
-    if (!normalizedQuery || exactMatch || creating || loading) return
-    setCreating(true)
-    setError('')
-    try {
-      const savedName = await createMaintenanceRemark(normalizedQuery)
-      setOptions([{ id: savedName, name: savedName }])
-      setQuery(savedName)
-      onSelect(savedName)
-    } catch (createError) {
-      setError(
-        createError instanceof Error
-          ? createError.message === 'Remark already exists'
-            ? t`A remark with this name already exists.`
-            : createError.message
-          : t`Could not save remark. Please try again.`,
+  function selectOption(option: RemarkOption) {
+    updateQuery(option.name)
+    setIsOpen(false)
+    inputRef.current?.focus()
+  }
+
+  function selectNewRemark() {
+    if (!normalizedQuery || exactMatch || loading || error) return
+    onSelect(normalizedQuery)
+    setIsOpen(false)
+    inputRef.current?.focus()
+  }
+
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      openMenu()
+      setActiveIndex((current) => (options.length ? (current + 1) % options.length : -1))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      openMenu()
+      setActiveIndex((current) =>
+        options.length ? (current <= 0 ? options.length - 1 : current - 1) : -1,
       )
-    } finally {
-      setCreating(false)
+    } else if (event.key === 'Enter' && isOpen) {
+      event.preventDefault()
+      const option = options[activeIndex]
+      if (option) selectOption(option)
+      else if (exactMatch) selectOption(exactMatch)
+      else selectNewRemark()
+    } else if (event.key === 'Escape' && isOpen) {
+      event.preventDefault()
+      setIsOpen(false)
+      setActiveIndex(-1)
     }
   }
 
   return (
     <div className="remark-picker">
-      <input
-        className={inputClassName}
-        type="text"
-        list={listId}
-        autoComplete="off"
-        maxLength={160}
-        aria-label={label}
-        placeholder={placeholder}
-        value={query}
-        onChange={(event) => updateQuery(event.target.value)}
-      />
-      <datalist id={listId}>
-        {options.map((option) => (
-          <option value={option.name} key={option.id} />
-        ))}
-      </datalist>
-      {loading && <span className="remark-picker-message">{t`Searching remarks...`}</span>}
-      {!loading && !error && options.length === 0 && (
-        <span className="remark-picker-message">
-          {normalizedQuery
-            ? t`No matching remarks.`
-            : t`No remarks yet. Type a name to create one.`}
-        </span>
-      )}
-      {!loading && !error && normalizedQuery && !exactMatch && (
-        <button
-          type="button"
-          className="remark-picker-create"
-          disabled={creating}
-          onClick={addRemark}
-        >
-          <CirclePlus size={13} />
-          {creating ? t`Adding...` : t`Add remark`}
-          <strong>{normalizedQuery}</strong>
-        </button>
-      )}
-      {error && (
-        <span className="remark-picker-message error" role="alert">
-          {error}
-        </span>
-      )}
+      <div className="remark-picker-input">
+        <input
+          ref={inputRef}
+          className={inputClassName}
+          type="text"
+          autoComplete="off"
+          maxLength={160}
+          aria-label={label}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={listId}
+          aria-activedescendant={
+            isOpen && activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+          }
+          placeholder={placeholder}
+          value={query}
+          onFocus={openMenu}
+          onClick={openMenu}
+          onBlur={() => setIsOpen(false)}
+          onKeyDown={handleInputKeyDown}
+          onChange={(event) => updateQuery(event.target.value)}
+        />
+        {query ? (
+          <button
+            type="button"
+            className="remark-picker-control"
+            aria-label={t`Clear remark`}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              updateQuery('')
+              openMenu()
+              inputRef.current?.focus()
+            }}
+          >
+            <X size={14} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`remark-picker-control${isOpen ? ' open' : ''}`}
+            aria-label={placeholder ?? label}
+            aria-expanded={isOpen}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              if (isOpen) setIsOpen(false)
+              else openMenu()
+              inputRef.current?.focus()
+            }}
+          >
+            <ChevronDown size={14} />
+          </button>
+        )}
+      </div>
+      {isOpen &&
+        menuPosition &&
+        createPortal(
+          <div className="remark-picker-menu" style={menuPosition}>
+            <div className="remark-picker-list" id={listId} role="listbox" aria-label={label}>
+              {loading ? (
+                <div
+                  className="remark-picker-state"
+                  role="option"
+                  aria-disabled="true"
+                  aria-selected={false}
+                >
+                  {t`Searching remarks...`}
+                </div>
+              ) : options.length ? (
+                options.map((option, index) => (
+                  <button
+                    type="button"
+                    className="remark-picker-option"
+                    id={`${listId}-option-${index}`}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    tabIndex={-1}
+                    key={option.id}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => selectOption(option)}
+                  >
+                    {option.name}
+                  </button>
+                ))
+              ) : !error ? (
+                <div
+                  className="remark-picker-state"
+                  role="option"
+                  aria-disabled="true"
+                  aria-selected={false}
+                >
+                  {normalizedQuery
+                    ? t`No matching remarks.`
+                    : t`No remarks yet. Type a name to create one.`}
+                </div>
+              ) : null}
+            </div>
+            {!loading && !error && normalizedQuery && !exactMatch && (
+              <button
+                type="button"
+                className="remark-picker-create"
+                tabIndex={-1}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={selectNewRemark}
+              >
+                <CirclePlus size={14} />
+                <span>{t`Add remark`}</span>
+                <strong>{normalizedQuery}</strong>
+              </button>
+            )}
+            {error && (
+              <span className="remark-picker-message error" role="alert">
+                {error}
+              </span>
+            )}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
