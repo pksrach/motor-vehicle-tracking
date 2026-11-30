@@ -1544,6 +1544,8 @@ body {
   min-width: 0;
 }
 .form-row input:not([type='checkbox']):not([type='radio']) {
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }
