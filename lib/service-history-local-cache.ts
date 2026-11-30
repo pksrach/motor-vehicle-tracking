@@ -47,7 +47,7 @@ function isExpired(entry: CachedServiceHistoryEntry, now: number) {
 }
 
 export function useServiceHistoryLocalCache(userId: string) {
-  const storageKey = `motive:service-history-cache:v1:${encodeURIComponent(userId)}`
+  const storageKey = `motive:service-history-cache:v2:${encodeURIComponent(userId)}`
   const [cache, setCache, isHydrated] = useLocalStorage<ServiceHistoryCache>(storageKey, emptyCache)
   const cacheRef = useRef(cache)
 

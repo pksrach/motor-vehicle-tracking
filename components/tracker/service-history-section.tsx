@@ -7,6 +7,7 @@ import { useLingui } from '@lingui/react/macro'
 import {
   ArrowUpRight,
   CirclePlus,
+  Check,
   Edit,
   FileText,
   Gauge,
@@ -226,12 +227,22 @@ export function ServiceHistorySection({
                       <div>
                         <span className="record-date">{dateLabel(record.serviceDate, locale)}</span>
                         <span className="record-meta">
-                          {record.odometerKm ? (
+                          {record.odometerKm !== null ? (
                             <span
                               className={`record-odometer${index === 0 ? '' : ' record-odometer-previous'}`}
                             >
                               <Gauge size={13} aria-hidden="true" />
                               {record.odometerKm.toLocaleString()} km
+                              {record.trackOdometer && (
+                                <span
+                                  className="odometer-tracked"
+                                  role="img"
+                                  aria-label={t`Tracked odometer`}
+                                  title={t`Tracked odometer`}
+                                >
+                                  <Check size={11} aria-hidden="true" />
+                                </span>
+                              )}
                             </span>
                           ) : (
                             t`Service visit`

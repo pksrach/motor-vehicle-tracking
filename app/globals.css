@@ -566,6 +566,48 @@ body {
   color: #8e96a2;
   font-size: 9px;
 }
+.stat-card-warning {
+  border-color: #704743;
+}
+.stat-details {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  margin-top: 11px;
+}
+.stat-detail {
+  display: grid;
+  gap: 3px;
+  color: #9da5b0;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.stat-detail.over-limit strong {
+  color: #f0aaa2;
+  font-size: 8px;
+}
+.stat-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e3b66f;
+  font-family: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+.stat-action:hover {
+  color: #f3cf92;
+}
+.limit-dialog-hint {
+  margin: 4px 0 0;
+  color: #969eaa;
+  font-size: 9px;
+  line-height: 1.5;
+}
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 245px;
@@ -1050,6 +1092,16 @@ body {
   border-color: #3a414d;
   background: #252b35;
   color: #aab2bd;
+}
+.odometer-tracked {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #80c29a1a;
+  color: #80c29a;
 }
 .latest-tag {
   margin-left: 8px;

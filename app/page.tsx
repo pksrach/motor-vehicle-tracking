@@ -13,6 +13,8 @@ export default async function Home() {
       name: vehicles.name,
       plateNumber: vehicles.plateNumber,
       notes: vehicles.notes,
+      odometerLimitKm: vehicles.odometerLimitKm,
+      oilAgeLimitMonths: vehicles.oilAgeLimitMonths,
     })
     .from(vehicles)
     .where(eq(vehicles.userId, userId))

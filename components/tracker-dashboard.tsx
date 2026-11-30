@@ -19,13 +19,19 @@ import {
   getVehicleServiceHistory,
   removeMaintenance,
   saveMaintenance,
+  updateVehicleMaintenanceLimits,
   updateVehicle,
 } from '@/app/actions/tracker'
 import { DashboardLoading } from '@/components/dashboard-loading'
 import { DashboardHeader } from '@/components/tracker/dashboard-header'
 import { GarageSection } from '@/components/tracker/garage-section'
 import { DashboardSidebar } from '@/components/tracker/dashboard-sidebar'
-import { ServiceDialog, VehicleDialog } from '@/components/tracker/maintenance-dialogs'
+import {
+  MaintenanceLimitsDialog,
+  ServiceDialog,
+  VehicleDialog,
+} from '@/components/tracker/maintenance-dialogs'
+import type { MaintenanceFormValues } from '@/components/tracker/maintenance-dialogs'
 import { OverviewSummary } from '@/components/tracker/overview-summary'
 import { RemarkManagement } from '@/components/tracker/remark-management'
 import { ServiceHistorySection } from '@/components/tracker/service-history-section'
@@ -136,7 +142,7 @@ export function TrackerDashboard({
       setSelectionReady(true)
     }
   }, [initialVehicles, storageKey])
-  const [dialog, setDialog] = useState<'vehicle' | 'service' | null>(null)
+  const [dialog, setDialog] = useState<'vehicle' | 'service' | 'limits' | null>(null)
   const [editing, setEditing] = useState<MaintenanceRecord | null>(null)
   const [editingVehicle, setEditingVehicle] = useState<MaintenanceVehicle | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -188,6 +194,40 @@ export function TrackerDashboard({
     document.getElementById(activeSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [activeSection, pathname, selectionReady])
 
+  const fetchHistoryThroughCount = useCallback(
+    async (vehicleId: string, requestedCount: number, isCancelled?: () => boolean) => {
+      const restoreCount = Math.max(serviceHistoryPageSize, requestedCount)
+      const firstPageSize = Math.min(restoreCount, serviceHistoryMaxPageSize)
+      const firstPage = await getVehicleServiceHistory(vehicleId, undefined, firstPageSize)
+      if (isCancelled?.()) return firstPage
+      writeCachedHistoryPage(vehicleId, firstPage, undefined, firstPageSize)
+
+      let refreshedHistory = firstPage
+      while (
+        refreshedHistory.records.length < restoreCount &&
+        refreshedHistory.nextCursor &&
+        !isCancelled?.()
+      ) {
+        const cursor = refreshedHistory.nextCursor
+        const pageSize = Math.min(
+          restoreCount - refreshedHistory.records.length,
+          serviceHistoryMaxPageSize,
+        )
+        const nextPage = await getVehicleServiceHistory(vehicleId, cursor, pageSize)
+        if (isCancelled?.()) return refreshedHistory
+        writeCachedHistoryPage(vehicleId, nextPage, cursor, pageSize)
+        refreshedHistory = {
+          records: [...refreshedHistory.records, ...nextPage.records],
+          nextCursor: nextPage.nextCursor,
+          summary: nextPage.summary,
+        }
+      }
+
+      return refreshedHistory
+    },
+    [writeCachedHistoryPage],
+  )
+
   useEffect(() => {
     if (!selectionReady || !selectedVehicleId || !historyCacheReady) return
     let cancelled = false
@@ -210,35 +250,11 @@ export function TrackerDashboard({
           serviceHistoryPageSize,
           cachedProgress?.records.length ?? serviceHistoryPageSize,
         )
-        const firstPageSize = Math.min(restoreCount, serviceHistoryMaxPageSize)
-        const firstPage = await getVehicleServiceHistory(
+        const refreshedHistory = await fetchHistoryThroughCount(
           selectedVehicleId,
-          undefined,
-          firstPageSize,
+          restoreCount,
+          () => cancelled,
         )
-        if (cancelled) return
-        writeCachedHistoryPage(selectedVehicleId, firstPage, undefined, firstPageSize)
-
-        let refreshedHistory = firstPage
-        while (
-          refreshedHistory.records.length < restoreCount &&
-          refreshedHistory.nextCursor &&
-          !cancelled
-        ) {
-          const cursor = refreshedHistory.nextCursor
-          const pageSize = Math.min(
-            restoreCount - refreshedHistory.records.length,
-            serviceHistoryMaxPageSize,
-          )
-          const nextPage = await getVehicleServiceHistory(selectedVehicleId, cursor, pageSize)
-          writeCachedHistoryPage(selectedVehicleId, nextPage, cursor, pageSize)
-          refreshedHistory = {
-            records: [...refreshedHistory.records, ...nextPage.records],
-            nextCursor: nextPage.nextCursor,
-            summary: nextPage.summary,
-          }
-        }
-
         if (cancelled) return
         serverRefreshCompleted = true
         setHistory({ vehicleId: selectedVehicleId, ...refreshedHistory })
@@ -266,7 +282,7 @@ export function TrackerDashboard({
     selectionReady,
     selectedVehicleId,
     userId,
-    writeCachedHistoryPage,
+    fetchHistoryThroughCount,
     writeCachedHistoryProgress,
   ])
 
@@ -364,6 +380,54 @@ export function TrackerDashboard({
     }
   }
 
+  function reportActionError(error: unknown) {
+    setNotice(
+      error instanceof Error
+        ? (errorTranslations[error.message] ?? error.message)
+        : t`Something went wrong. Please try again.`,
+    )
+    setNoticeIsError(true)
+  }
+
+  function saveService(values: MaintenanceFormValues) {
+    const vehicleId = selected?.id
+    if (!vehicleId) return
+    const recordId = editing?.id
+    const success = recordId ? t`Service visit updated.` : t`Service visit saved.`
+    const historyCount = selectedHistory?.records.length ?? serviceHistoryPageSize
+    setNotice('')
+    setNoticeIsError(false)
+    startTransition(async () => {
+      try {
+        await saveMaintenance(values, recordId)
+      } catch (error) {
+        reportActionError(error)
+        return
+      }
+
+      clearHistoryCache()
+      setDialog(null)
+      setEditing(null)
+      setNotice(success)
+      setNoticeIsError(false)
+      setRefreshingHistoryFor(vehicleId)
+      setHistoryLoadErrorFor((current) => (current === vehicleId ? null : current))
+
+      try {
+        const refreshedHistory = await fetchHistoryThroughCount(vehicleId, historyCount)
+        setHistory((current) =>
+          current && current.vehicleId !== vehicleId ? current : { vehicleId, ...refreshedHistory },
+        )
+        writeCachedHistoryProgress(vehicleId, refreshedHistory)
+        setRefreshingHistoryFor((current) => (current === vehicleId ? null : current))
+        setHistoryLoadErrorFor((current) => (current === vehicleId ? null : current))
+      } catch {
+        setRefreshingHistoryFor((current) => (current === vehicleId ? null : current))
+        setHistoryLoadErrorFor(vehicleId)
+      }
+    })
+  }
+
   function run(action: () => Promise<void>, success: string) {
     setNotice('')
     setNoticeIsError(false)
@@ -375,12 +439,7 @@ export function TrackerDashboard({
         setNoticeIsError(false)
         window.location.reload()
       } catch (error) {
-        setNotice(
-          error instanceof Error
-            ? (errorTranslations[error.message] ?? error.message)
-            : t`Something went wrong. Please try again.`,
-        )
-        setNoticeIsError(true)
+        reportActionError(error)
       }
     })
   }
@@ -449,7 +508,12 @@ export function TrackerDashboard({
               totals={totals}
               latestServiceDate={latest?.serviceDate}
               latestOdometer={latestOdometer}
+              latestTrackedOdometer={selectedHistory?.summary.latestTrackedOdometer ?? null}
+              previousTrackedOdometer={selectedHistory?.summary.previousTrackedOdometer ?? null}
+              odometerLimitKm={selected?.odometerLimitKm ?? null}
+              oilAgeLimitMonths={selected?.oilAgeLimitMonths ?? null}
               currentTime={currentTime}
+              onEditLimits={selected ? () => setDialog('limits') : undefined}
             />
 
             <section className="content-grid">
@@ -592,12 +656,18 @@ export function TrackerDashboard({
             setDialog(null)
             setEditing(null)
           }}
+          onSave={saveService}
+        />
+      )}
+      {dialog === 'limits' && selected && (
+        <MaintenanceLimitsDialog
+          vehicle={selected}
+          busy={pending}
+          onClose={() => setDialog(null)}
           onSave={(values) =>
             run(
-              async () => {
-                await saveMaintenance(values, editing?.id)
-              },
-              editing ? t`Service visit updated.` : t`Service visit saved.`,
+              () => updateVehicleMaintenanceLimits(selected.id, values),
+              t`Maintenance limits updated.`,
             )
           }
         />

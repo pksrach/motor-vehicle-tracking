@@ -10,7 +10,7 @@ import type { MaintenanceRecord, MaintenanceVehicle } from '@/components/tracker
 import { isValidAmount, khr, limitDecimalInput, normalizeDecimalInput, usd } from '@/lib/utils'
 
 type VehicleFormValues = { name: string; plateNumber?: string; notes?: string }
-type MaintenanceFormValues = {
+export type MaintenanceFormValues = {
   vehicleId: string
   serviceDate: string
   timeZoneOffsetMinutes: number
@@ -93,6 +93,78 @@ export function VehicleDialog({
           </button>
           <button className="button primary" disabled={busy}>
             <CirclePlus size={15} /> {isEditing ? t`Save changes` : t`Save vehicle`}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export function MaintenanceLimitsDialog({
+  vehicle,
+  busy,
+  onClose,
+  onSave,
+}: {
+  vehicle: MaintenanceVehicle
+  busy: boolean
+  onClose: () => void
+  onSave: (value: { odometerLimitKm: number | null; oilAgeLimitMonths: number | null }) => void
+}) {
+  const { t } = useLingui()
+  const [odometerLimitKm, setOdometerLimitKm] = useState(vehicle.odometerLimitKm?.toString() ?? '')
+  const [oilAgeLimitMonths, setOilAgeLimitMonths] = useState(
+    vehicle.oilAgeLimitMonths?.toString() ?? '',
+  )
+
+  return (
+    <Modal
+      title={t`Maintenance limits`}
+      subtitle={t`Set distance and oil-age alerts for ${vehicle.name}.`}
+      onClose={onClose}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSave({
+            odometerLimitKm: odometerLimitKm ? Number(odometerLimitKm) : null,
+            oilAgeLimitMonths: oilAgeLimitMonths ? Number(oilAgeLimitMonths) : null,
+          })
+        }}
+      >
+        <label className="form-label">
+          {t`Distance limit`} <span>{t`KM BETWEEN TRACKED READINGS`}</span>
+          <input
+            type="number"
+            min="1"
+            max="1000000000"
+            step="1"
+            placeholder={t`e.g. 5,000`}
+            value={odometerLimitKm}
+            onChange={(event) => setOdometerLimitKm(event.target.value)}
+          />
+        </label>
+        <label className="form-label">
+          {t`Oil age limit`} <span>{t`MONTHS`}</span>
+          <input
+            type="number"
+            min="1"
+            max="1200"
+            step="1"
+            placeholder={t`e.g. 6`}
+            value={oilAgeLimitMonths}
+            onChange={(event) => setOilAgeLimitMonths(event.target.value)}
+          />
+        </label>
+        <p className="limit-dialog-hint">
+          {t`Leave a field empty to turn off that alert. Oil age starts from the service date of the latest tracked odometer reading.`}
+        </p>
+        <div className="modal-actions">
+          <button type="button" className="button quiet" onClick={onClose}>
+            {t`Cancel`}
+          </button>
+          <button className="button primary" disabled={busy}>
+            <Check size={15} /> {t`Save limits`}
           </button>
         </div>
       </form>

@@ -15,9 +15,13 @@ const statements = [
     "name" text NOT NULL,
     "plateNumber" text,
     "notes" text,
+    "odometerLimitKm" integer,
+    "oilAgeLimitMonths" integer,
     "createdAt" timestamp with time zone NOT NULL DEFAULT now(),
     "updatedAt" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  'ALTER TABLE "vehicle" ADD COLUMN IF NOT EXISTS "odometerLimitKm" integer',
+  'ALTER TABLE "vehicle" ADD COLUMN IF NOT EXISTS "oilAgeLimitMonths" integer',
   `CREATE TABLE IF NOT EXISTS "maintenance_record" (
     "id" text PRIMARY KEY,
     "userId" text NOT NULL,

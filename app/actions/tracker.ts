@@ -24,6 +24,10 @@ const vehicleSchema = z.object({
   plateNumber: z.string().trim().max(24).optional(),
   notes: z.string().trim().max(500).optional(),
 })
+const vehicleMaintenanceLimitsSchema = z.object({
+  odometerLimitKm: z.number().int().min(1).max(1_000_000_000).nullable(),
+  oilAgeLimitMonths: z.number().int().min(1).max(1200).nullable(),
+})
 const remarkNameSchema = z.string().trim().min(1).max(160)
 const remarkSearchSchema = z.string().trim().max(160)
 const recordSchema = z.object({
@@ -56,6 +60,8 @@ type ServiceHistorySummary = {
   totalVisits: number
   totals: { usd: number; khr: number }
   latestOdometer: { odometerKm: number; serviceDate: string } | null
+  latestTrackedOdometer: { odometerKm: number; serviceDate: string } | null
+  previousTrackedOdometer: { odometerKm: number; serviceDate: string } | null
 }
 type ProcessCacheEntry<T> = { value: T; expiresAt: number }
 
@@ -103,7 +109,7 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
   const cachedSummary = readProcessCache(serviceHistorySummaryCache, key)
   if (cachedSummary) return cachedSummary
 
-  const [[result], [latestOdometer]] = await Promise.all([
+  const [[result], [latestOdometer], trackedOdometers] = await Promise.all([
     db
       .select({
         totalVisits: sql<number>`count(distinct ${maintenanceRecords.id})::int`,
@@ -117,6 +123,23 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
       ),
     db
       .select({
+        id: maintenanceRecords.id,
+        odometerKm: maintenanceRecords.odometerKm,
+        serviceDate: maintenanceRecords.serviceDate,
+      })
+      .from(maintenanceRecords)
+      .where(
+        and(
+          eq(maintenanceRecords.vehicleId, vehicleId),
+          eq(maintenanceRecords.userId, userId),
+          isNotNull(maintenanceRecords.odometerKm),
+        ),
+      )
+      .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
+      .limit(1),
+    db
+      .select({
+        id: maintenanceRecords.id,
         odometerKm: maintenanceRecords.odometerKm,
         serviceDate: maintenanceRecords.serviceDate,
       })
@@ -130,8 +153,13 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
         ),
       )
       .orderBy(desc(maintenanceRecords.serviceDate), desc(maintenanceRecords.id))
-      .limit(1),
+      .limit(2),
   ])
+  const [latestTrackedOdometer, earlierTrackedOdometer] = trackedOdometers
+  const previousTrackedOdometer =
+    latestOdometer?.id === latestTrackedOdometer?.id
+      ? earlierTrackedOdometer
+      : latestTrackedOdometer
   const summary = {
     totalVisits: result?.totalVisits ?? 0,
     totals: {
@@ -143,6 +171,20 @@ async function getServiceHistorySummary(userId: string, vehicleId: string) {
         ? {
             odometerKm: latestOdometer.odometerKm,
             serviceDate: latestOdometer.serviceDate.toISOString(),
+          }
+        : null,
+    latestTrackedOdometer:
+      latestTrackedOdometer && latestTrackedOdometer.odometerKm !== null
+        ? {
+            odometerKm: latestTrackedOdometer.odometerKm,
+            serviceDate: latestTrackedOdometer.serviceDate.toISOString(),
+          }
+        : null,
+    previousTrackedOdometer:
+      previousTrackedOdometer && previousTrackedOdometer.odometerKm !== null
+        ? {
+            odometerKm: previousTrackedOdometer.odometerKm,
+            serviceDate: previousTrackedOdometer.serviceDate.toISOString(),
           }
         : null,
   }
@@ -169,6 +211,18 @@ export async function updateVehicle(id: string, input: unknown) {
   const [updated] = await db
     .update(vehicles)
     .set({ name: data.name, plateNumber: data.plateNumber || null, notes: data.notes || null })
+    .where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)))
+    .returning({ id: vehicles.id })
+  if (!updated) throw new Error('Vehicle not found or access denied')
+  revalidatePath('/')
+}
+
+export async function updateVehicleMaintenanceLimits(id: string, input: unknown) {
+  const userId = await currentUserId()
+  const data = vehicleMaintenanceLimitsSchema.parse(input)
+  const [updated] = await db
+    .update(vehicles)
+    .set(data)
     .where(and(eq(vehicles.id, id), eq(vehicles.userId, userId)))
     .returning({ id: vehicles.id })
   if (!updated) throw new Error('Vehicle not found or access denied')

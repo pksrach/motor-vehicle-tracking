@@ -27,6 +27,8 @@ export const vehicles = pgTable(
     name: text('name').notNull(),
     plateNumber: text('plateNumber'),
     notes: text('notes'),
+    odometerLimitKm: integer('odometerLimitKm'),
+    oilAgeLimitMonths: integer('oilAgeLimitMonths'),
     createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
   },

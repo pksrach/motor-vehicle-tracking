@@ -7,6 +7,9 @@ export function DashboardStat({
   valueTone,
   note,
   accent,
+  details,
+  action,
+  warning = false,
 }: {
   icon: ReactNode
   label: string
@@ -14,13 +17,18 @@ export function DashboardStat({
   valueTone?: 'usd' | 'khr'
   note: string
   accent: string
+  details?: ReactNode
+  action?: ReactNode
+  warning?: boolean
 }) {
   return (
-    <article className="stat-card">
+    <article className={`stat-card${warning ? ' stat-card-warning' : ''}`}>
       <span className={`stat-icon ${accent}`}>{icon}</span>
       <span className="stat-label">{label}</span>
       <strong className={`stat-value${valueTone ? ` ${valueTone}-price` : ''}`}>{value}</strong>
       <span className="stat-note">{note}</span>
+      {details}
+      {action}
     </article>
   )
 }
