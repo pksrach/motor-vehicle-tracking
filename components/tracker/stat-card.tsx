@@ -5,6 +5,8 @@ export function DashboardStat({
   label,
   value,
   valueTone,
+  valueLabel,
+  secondaryValue,
   note,
   accent,
   details,
@@ -14,7 +16,9 @@ export function DashboardStat({
   icon: ReactNode
   label: string
   value: string
-  valueTone?: 'usd' | 'khr'
+  valueTone?: 'usd' | 'khr' | 'violet' | 'amber'
+  valueLabel?: string
+  secondaryValue?: { label: string; value: string; tone?: 'usd' | 'khr' }
   note: string
   accent: string
   details?: ReactNode
@@ -25,7 +29,26 @@ export function DashboardStat({
     <article className={`stat-card${warning ? ' stat-card-warning' : ''}`}>
       <span className={`stat-icon ${accent}`}>{icon}</span>
       <span className="stat-label">{label}</span>
-      <strong className={`stat-value${valueTone ? ` ${valueTone}-price` : ''}`}>{value}</strong>
+      {secondaryValue ? (
+        <div className="stat-multi-values">
+          <div className="stat-multi-value">
+            <span className="stat-multi-label">{valueLabel}</span>
+            <strong className={`stat-multi-amount${valueTone ? ` ${valueTone}-price` : ''}`}>
+              {value}
+            </strong>
+          </div>
+          <div className="stat-multi-value">
+            <span className="stat-multi-label">{secondaryValue.label}</span>
+            <strong
+              className={`stat-multi-amount${secondaryValue.tone ? ` ${secondaryValue.tone}-price` : ''}`}
+            >
+              {secondaryValue.value}
+            </strong>
+          </div>
+        </div>
+      ) : (
+        <strong className={`stat-value${valueTone ? ` ${valueTone}-price` : ''}`}>{value}</strong>
+      )}
       <span className="stat-note">{note}</span>
       {details}
       {action}

@@ -2,7 +2,7 @@
 
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Activity, ArrowUpRight, Clock3, Gauge, PenLine, Wrench } from 'lucide-react'
+import { ArrowUpRight, Clock3, Gauge, PenLine, Wrench } from 'lucide-react'
 import { useLanguage } from '@/components/i18n-provider'
 import { DashboardStat } from '@/components/tracker/stat-card'
 import { dateLabel, khr, usd } from '@/lib/utils'
@@ -62,7 +62,6 @@ export function OverviewSummary({
       : null
   }
   const daysSinceLatestService = daysSince(latestServiceDate)
-  const daysSinceLatestOdometer = daysSince(latestOdometer?.serviceDate)
   const distanceSincePrevious =
     latestOdometer &&
     previousTrackedOdometer &&
@@ -99,43 +98,49 @@ export function OverviewSummary({
       />
       <DashboardStat
         icon={<ArrowUpRight size={17} />}
-        label={t`TOTAL SPENT · USD`}
+        label={t`TOTAL SPENT`}
         value={usd(totals.usd, locale)}
         valueTone="usd"
+        valueLabel="USD"
+        secondaryValue={{ label: 'KHR', value: khr(totals.khr, locale), tone: 'khr' }}
         note={t`Across all service visits`}
         accent="green"
       />
       <DashboardStat
-        icon={<Activity size={17} />}
-        label={t`TOTAL SPENT · KHR`}
-        value={khr(totals.khr, locale)}
-        valueTone="khr"
-        note={t`Cambodian riel`}
-        accent="blue"
-      />
-      <DashboardStat
         icon={<Clock3 size={17} />}
-        label={t`LAST SERVICE`}
+        label={t`LAST ODOMETER`}
         value={
-          latestServiceDate && daysSinceLatestService !== null
-            ? daysAgo(daysSinceLatestService)
-            : '—'
+          latestOdometer
+            ? `${latestOdometer.odometerKm.toLocaleString(locale)} km`
+            : latestServiceDate && daysSinceLatestService !== null
+              ? daysAgo(daysSinceLatestService)
+              : '—'
         }
-        note={latestServiceDate ? dateLabel(latestServiceDate, locale) : t`No visits yet`}
-        accent="violet"
+        valueTone="amber"
+        note={
+          latestServiceDate
+            ? `${t`Last service`}\n${
+                daysSinceLatestService !== null ? `${daysAgo(daysSinceLatestService)} · ` : ''
+              }${dateLabel(latestServiceDate, locale)}`
+            : t`No visits yet`
+        }
+        accent="amber"
       />
       <DashboardStat
         icon={<Gauge size={17} />}
-        label={t`LAST ODOMETER`}
-        value={latestOdometer ? `${latestOdometer.odometerKm.toLocaleString(locale)} km` : '—'}
-        note={
-          latestOdometer
-            ? daysSinceLatestOdometer !== null
-              ? daysAgo(daysSinceLatestOdometer)
-              : dateLabel(latestOdometer.serviceDate, locale)
-            : t`No odometer reading`
+        label={t`LAST TRACK ODOMETER`}
+        value={
+          latestTrackedOdometer
+            ? `${latestTrackedOdometer.odometerKm.toLocaleString(locale)} km`
+            : '—'
         }
-        accent="amber"
+        valueTone="violet"
+        note={
+          latestTrackedOdometer
+            ? `${t`Last tracked`}\n${dateLabel(latestTrackedOdometer.serviceDate, locale)}`
+            : t`No tracked reading yet`
+        }
+        accent="violet"
         warning={odometerOverLimit || oilAgeOverLimit}
         details={
           odometerLimitKm !== null || oilAgeLimitMonths !== null ? (
@@ -144,7 +149,7 @@ export function OverviewSummary({
                 <div className={`stat-detail${odometerOverLimit ? ' over-limit' : ''}`}>
                   <span>
                     {distanceSincePrevious !== null
-                      ? t`Since previous reading: ${distanceSincePrevious.toLocaleString(locale)} km`
+                      ? t`Since last tracked: ${distanceSincePrevious.toLocaleString(locale)} km`
                       : latestOdometer &&
                           previousTrackedOdometer &&
                           latestOdometer.odometerKm < previousTrackedOdometer.odometerKm

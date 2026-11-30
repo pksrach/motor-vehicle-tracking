@@ -502,7 +502,7 @@ body {
 }
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 1px 0 29px;
 }
@@ -561,10 +561,48 @@ body {
 .stat-value.khr-price {
   color: #83c7b2;
 }
+.stat-value.violet-price {
+  color: #b6a0db;
+}
+.stat-value.amber-price {
+  color: #f0b35d;
+}
+.stat-multi-values {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  margin-top: 12px;
+}
+.stat-multi-value {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+}
+.stat-multi-label {
+  color: #8e96a2;
+  font-size: 8px;
+}
+.stat-multi-amount {
+  min-width: 0;
+  color: #f1f0ec;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.stat-multi-amount.usd-price {
+  color: #f0c674;
+}
+.stat-multi-amount.khr-price {
+  color: #83c7b2;
+}
 .stat-note {
   margin-top: 7px;
   color: #8e96a2;
   font-size: 9px;
+  white-space: pre-line;
 }
 .stat-card-warning {
   border-color: #704743;
