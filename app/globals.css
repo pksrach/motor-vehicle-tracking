@@ -1553,6 +1553,15 @@ body {
   min-width: 0;
   max-width: 100%;
 }
+.form-row input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form-row input[type='date']::-webkit-date-and-time-value {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
 .modal-actions {
   display: flex;
   justify-content: flex-end;
