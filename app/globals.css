@@ -2280,6 +2280,20 @@ body {
 .print-page .button {
   cursor: pointer;
 }
+.print-export-spinner {
+  animation: print-export-spin 0.8s linear infinite;
+}
+@keyframes print-export-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.print-export-error {
+  max-width: 960px;
+  margin: 0 auto 12px;
+  color: #a52d25;
+  font-size: 13px;
+}
 @media (max-width: 1100px) {
   .content-grid {
     grid-template-columns: minmax(0, 1fr) 220px;
@@ -2646,6 +2660,9 @@ body {
     background: white;
   }
   .print-toolbar {
+    display: none;
+  }
+  .print-export-error {
     display: none;
   }
   .print-sheet {

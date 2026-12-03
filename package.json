@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@12.3.4",
-  "display": "standalone",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -34,6 +33,7 @@
     "lucide-react": "1.83.0",
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -49,6 +49,7 @@
     "@lingui/swc-plugin": "^6.7.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^24",
+    "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
